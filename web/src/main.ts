@@ -2,8 +2,8 @@ import '@fontsource-variable/source-serif-4'
 import './style.css'
 import scrollama from 'scrollama'
 import { cargarMensual, cargarResumen } from './datos'
-import { graficoAnual, graficoMensual } from './graficos'
-import { pasos, type Paso } from './relato'
+import { graficoAnual, graficoMensual, puntos } from './graficos'
+import { bandaInicial, pasos, type Paso } from './relato'
 import {
   comparar,
   mesCorto,
@@ -66,15 +66,48 @@ function portada(r: Resumen, anual: Anual[]) {
   $<HTMLAnchorElement>('fuente-pdf').href = r.fuente.pdf
 }
 
+/** Peor año contra el actual: los dos números grandes y un punto por víctima. */
+function comparacion(r: Resumen, anual: Anual[]) {
+  const c = comparar(anual)
+  const per = periodo(r.hasta_mes)
+  texto('num-antes', n(c.pico.victimas))
+  texto('eti-antes', `${per[0].toUpperCase()}${per.slice(1)} de ${c.pico.anio}, el peor año`)
+  texto('num-ahora', n(c.actual.victimas))
+  texto('eti-ahora', `${per[0].toUpperCase()}${per.slice(1)} de ${c.actual.anio}`)
+  texto('dif', porcentaje(variacion(c.pico.victimas, c.actual.victimas)))
+  texto('dif-detalle', `${n(c.pico.victimas - c.actual.victimas)} víctimas menos`)
+  const dibujar = () => {
+    for (const [id, cant, clase, anio] of [
+      ['puntos-antes', c.pico.victimas, 'antes', c.pico.anio],
+      ['puntos-ahora', c.actual.victimas, 'ahora', c.actual.anio],
+    ] as const) {
+      const cont = $(id)
+      const ancho = Math.max(cont.clientWidth, 140)
+      const columnas = ancho < 260 ? 15 : 22
+      cont.replaceChildren(
+        puntos(cant, columnas, ancho, clase, `${n(cant)} puntos, uno por víctima de ${per} de ${anio}.`),
+      )
+    }
+  }
+  dibujar()
+  return dibujar
+}
+
 function armarPasos(lista: Paso[]) {
   $('pasos').replaceChildren(
     ...lista.map((p, i) => {
       const div = document.createElement('div')
       div.className = 'paso'
       div.dataset.indice = String(i)
+      const tarjeta = document.createElement('div')
+      tarjeta.className = 'tarjeta-paso'
+      const cifra = document.createElement('p')
+      cifra.className = 'cifra-paso'
+      cifra.textContent = p.cifra
       const parrafo = document.createElement('p')
       parrafo.textContent = p.texto
-      div.append(parrafo)
+      tarjeta.append(cifra, parrafo)
+      div.append(tarjeta)
       return div
     }),
   )
@@ -102,23 +135,17 @@ async function iniciar() {
   }
   const anual = serieAnual(r)
   const relato = pasos(anual, r.hasta_mes)
+  const banda = bandaInicial(anual)
   portada(r, anual)
+  const dibujarPuntos = comparacion(r, anual)
   armarPasos(relato)
 
   let pasoActual = -1
   const dibujarAnual = () => {
     const cont = $('grafico-anual')
     const [ancho, alto] = tamanio(cont)
-    const p = relato[pasoActual]
     cont.replaceChildren(
-      graficoAnual(
-        anual,
-        p?.resaltar ?? [],
-        p?.anotar ?? [],
-        ancho,
-        alto,
-        $('titulo-anual').textContent ?? '',
-      ),
+      graficoAnual(anual, relato[pasoActual], banda, ancho, alto, $('titulo-anual').textContent ?? ''),
     )
   }
   const dibujarMensual = () => {
@@ -177,6 +204,7 @@ async function iniciar() {
     clearTimeout(espera)
     espera = window.setTimeout(() => {
       scroller.resize()
+      dibujarPuntos()
       dibujarAnual()
       if (meses.length) dibujarMensual()
     }, 150)

@@ -6,13 +6,14 @@
  * - Tooltip al pasar el mouse o tocar (Plot.tip). Las tablas de abajo tienen todos los valores.
  */
 import * as Plot from '@observablehq/plot'
+import type { Banda, Paso } from './relato'
 import { mesLargo, nombreMes, porcentaje, variacion, type Anual, type Mes } from './serie'
 
 const ESTILO = {
   background: 'transparent',
   color: 'var(--tenue)',
   fontFamily: 'inherit',
-  fontSize: '12px',
+  fontSize: '13px',
   overflow: 'visible',
 }
 
@@ -20,19 +21,122 @@ const n = (v: number) => v.toLocaleString('es-AR')
 
 export function graficoAnual(
   serie: Anual[],
-  resaltar: number[],
-  anotar: number[],
+  paso: Paso | undefined,
+  banda: Banda | null,
   ancho: number,
   alto: number,
   titulo: string,
 ): SVGSVGElement | HTMLElement {
+  const resaltar = paso?.resaltar ?? []
+  const anotar = paso?.anotar ?? []
   const color = (d: Anual) => (resaltar.includes(d.anio) ? 'var(--acento)' : 'var(--contexto)')
   const angosto = ancho < 480
+  const ultimo = serie[serie.length - 1].anio
+  const valor = (a: number) => serie.find((d) => d.anio === a)?.victimas ?? 0
+  const marcas: Plot.Markish[] = []
+
+  // Franja de referencia: el rango de 2014–2019, detrás de las columnas. En pantallas
+  // angostas la etiqueta choca con las de los años; ahí la explica el primer paso.
+  if (banda) {
+    marcas.push(
+      Plot.rectY([banda], { y1: 'min', y2: 'max', fill: 'var(--acento)', fillOpacity: 0.09 }),
+      Plot.ruleY([banda.min, banda.max], {
+        stroke: 'var(--acento)',
+        strokeOpacity: 0.35,
+        strokeDasharray: '4 4',
+      }),
+    )
+  }
+  if (banda && ancho >= 560) {
+    marcas.push(
+      Plot.text([banda], {
+        y: 'max',
+        frameAnchor: 'right',
+        textAnchor: 'end',
+        dy: -8,
+        text: () => `Franja ${banda.desde}–${banda.hasta}`,
+        fill: 'var(--tenue)',
+        fontSize: 12,
+        stroke: 'var(--fondo)',
+        strokeWidth: 4,
+        paintOrder: 'stroke',
+      }),
+    )
+  }
+
+  marcas.push(
+    Plot.barY(serie, { x: 'anio', y: 'victimas', fill: color, ry2: 4 }),
+    Plot.ruleY([0], { stroke: 'var(--eje)' }),
+    Plot.text(
+      serie.filter((d) => anotar.includes(d.anio)),
+      {
+        x: 'anio',
+        y: 'victimas',
+        text: (d: Anual) => n(d.victimas),
+        dy: -10,
+        fill: 'var(--tinta)',
+        fontWeight: 700,
+        fontSize: 15,
+        stroke: 'var(--fondo)',
+        strokeWidth: 4,
+        paintOrder: 'stroke',
+      },
+    ),
+  )
+
+  // Flecha de la caída: del año de antes al de después, con la variación al lado.
+  if (paso?.flecha) {
+    const [a, b] = paso.flecha
+    marcas.push(
+      Plot.arrow([{}], {
+        x1: () => a,
+        y1: () => valor(a) * 0.98,
+        x2: () => b,
+        y2: () => valor(b) + 18,
+        stroke: 'var(--acento)',
+        strokeWidth: 2.5,
+        bend: true,
+        headLength: 10,
+      }),
+      Plot.text([{}], {
+        x: () => b,
+        y: () => (valor(a) + valor(b)) / 2,
+        text: () => porcentaje(variacion(valor(a), valor(b))),
+        dx: 14,
+        textAnchor: 'start',
+        fill: 'var(--acento)',
+        fontWeight: 800,
+        fontSize: angosto ? 18 : 24,
+        stroke: 'var(--fondo)',
+        strokeWidth: 5,
+        paintOrder: 'stroke',
+      }),
+    )
+  }
+
+  marcas.push(
+    Plot.tip(
+      serie,
+      Plot.pointerX({
+        x: 'anio',
+        y: 'victimas',
+        title: (d: Anual) => {
+          const i = serie.indexOf(d)
+          const contra =
+            i > 0
+              ? `\n${porcentaje(variacion(serie[i - 1].victimas, d.victimas))} contra ${serie[i - 1].anio}`
+              : ''
+          return `${d.anio}: ${n(d.victimas)} víctimas${contra}`
+        },
+      }),
+    ),
+  )
+
   return Plot.plot({
     width: ancho,
     height: alto,
     marginLeft: 36,
-    marginTop: 24,
+    marginTop: 28,
     style: ESTILO,
     ariaLabel: titulo,
     x: {
@@ -40,45 +144,45 @@ export function graficoAnual(
       label: null,
       padding: 0.18,
       tickSize: 0,
-      tickFormat: (a: number) =>
-        angosto && a % 3 !== 2014 % 3 && a !== serie[serie.length - 1].anio ? '' : String(a),
+      tickFormat: (a: number) => (angosto && a % 3 !== 2014 % 3 && a !== ultimo ? '' : String(a)),
     },
     y: { label: null, grid: true, nice: true, ticks: 5, tickSize: 0, tickFormat: (v: number) => n(v) },
-    marks: [
-      Plot.barY(serie, { x: 'anio', y: 'victimas', fill: color, ry2: 4 }),
-      Plot.ruleY([0], { stroke: 'var(--eje)' }),
-      Plot.text(
-        serie.filter((d) => anotar.includes(d.anio)),
-        {
-          x: 'anio',
-          y: 'victimas',
-          text: (d: Anual) => n(d.victimas),
-          dy: -9,
-          fill: 'var(--tinta)',
-          fontWeight: 600,
-          fontSize: 13,
-          stroke: 'var(--fondo)',
-          strokeWidth: 4,
-          paintOrder: 'stroke',
-        },
-      ),
-      Plot.tip(
-        serie,
-        Plot.pointerX({
-          x: 'anio',
-          y: 'victimas',
-          title: (d: Anual) => {
-            const i = serie.indexOf(d)
-            const contra =
-              i > 0
-                ? `\n${porcentaje(variacion(serie[i - 1].victimas, d.victimas))} contra ${serie[i - 1].anio}`
-                : ''
-            return `${d.anio}: ${n(d.victimas)} víctimas${contra}`
-          },
-        }),
-      ),
-    ],
+    marks: marcas,
   })
+}
+
+/** Posiciones de una grilla de puntos: de izquierda a derecha y de arriba abajo. */
+export function grilla(cantidad: number, columnas: number): [number, number][] {
+  return Array.from({ length: cantidad }, (_, i) => [i % columnas, Math.floor(i / columnas)])
+}
+
+/** Un punto por víctima. Las filas se completan de a `columnas`; el alto depende de la cantidad. */
+export function puntos(
+  cantidad: number,
+  columnas: number,
+  ancho: number,
+  clase: string,
+  aria: string,
+): SVGSVGElement {
+  const SVG = 'http://www.w3.org/2000/svg'
+  const paso = ancho / columnas
+  const r = paso * 0.36
+  const filas = Math.ceil(cantidad / columnas)
+  const svg = document.createElementNS(SVG, 'svg')
+  svg.setAttribute('viewBox', `0 0 ${ancho} ${filas * paso}`)
+  svg.setAttribute('width', String(ancho))
+  svg.setAttribute('height', String(filas * paso))
+  svg.setAttribute('role', 'img')
+  svg.setAttribute('aria-label', aria)
+  svg.classList.add('puntos', clase)
+  for (const [c, f] of grilla(cantidad, columnas)) {
+    const dot = document.createElementNS(SVG, 'circle')
+    dot.setAttribute('cx', String(c * paso + paso / 2))
+    dot.setAttribute('cy', String(f * paso + paso / 2))
+    dot.setAttribute('r', String(r))
+    svg.append(dot)
+  }
+  return svg
 }
 
 export function graficoMensual(meses: Mes[], ancho: number, alto: number): SVGSVGElement | HTMLElement {

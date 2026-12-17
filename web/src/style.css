@@ -1,8 +1,10 @@
 /*
  * Identidad propia (distinta de Mi Bici y Río Rosario): fondo papel, títulos con serif, un acento.
  * Colores de los gráficos validados con el validador de la skill de dataviz (17/12/2026):
- * acento contra contexto ΔE 16,8 (normal) y 11,0 (daltonismo) en claro, 20,1 y 10,8 en oscuro;
- * los dos con contraste ≥ 3:1 contra el fondo. El gris es contexto a propósito.
+ * acento contra contexto ΔE 25,6 (normal) y 21,3 (daltonismo) en claro, 30,4 y 21,4 en oscuro.
+ * El acento tiene contraste ≥ 3:1 contra el fondo; el gris de contexto no (2,1 y 2,3), a propósito
+ * para que lo importante resalte: por eso las columnas clave llevan su valor escrito, hay tooltip
+ * y cada gráfico tiene su tabla.
  */
 :root {
   color-scheme: light;
@@ -13,7 +15,7 @@
   --borde: #e6dfd6;
   --eje: #b9b0a6;
   --acento: #c2410c;
-  --contexto: #8a8178;
+  --contexto: #b8aea2;
   --error: #b42318;
   --plot-background: var(--superficie);
   --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
@@ -36,7 +38,7 @@
   --borde: #3a3530;
   --eje: #5c554e;
   --acento: #f0763f;
-  --contexto: #7d756d;
+  --contexto: #57504a;
   --error: #f97066;
 }
 
@@ -186,29 +188,43 @@ h1 {
   align-items: center;
 }
 
-.paso p {
-  margin: 0;
-  padding: 18px 20px;
+.tarjeta-paso {
+  padding: 20px 22px;
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-left: 4px solid var(--borde);
-  border-radius: 6px;
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1.45;
-  opacity: 0.55;
+  border-left: 5px solid var(--borde);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.06);
+  opacity: 0.3;
   transition:
-    opacity 0.2s,
-    border-color 0.2s;
+    opacity 0.25s,
+    border-color 0.25s;
 }
 
-.paso.activo p {
+.paso.activo .tarjeta-paso {
   opacity: 1;
   border-left-color: var(--acento);
 }
 
+.cifra-paso {
+  margin: 0;
+  color: var(--acento);
+  font-family: var(--serif);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.tarjeta-paso p + p {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .paso p {
+  .tarjeta-paso {
     transition: none;
   }
 }
@@ -235,8 +251,100 @@ h1 {
     min-height: 60vh;
   }
 
-  .paso p {
+  .tarjeta-paso p + p {
     font-size: 18px;
+  }
+
+  .cifra-paso {
+    font-size: 38px;
+  }
+}
+
+/* Comparación: el peor año contra el actual, con un punto por víctima. */
+.comparacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px 36px;
+  align-items: start;
+  margin: 24px 0 56px;
+  padding: 32px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+
+.numero {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(64px, 10vw, 112px);
+  font-weight: 800;
+  line-height: 0.95;
+  font-variant-numeric: lining-nums;
+}
+
+.numero-antes {
+  color: var(--tenue);
+}
+
+.numero-ahora {
+  color: var(--acento);
+}
+
+.etiqueta {
+  margin: 8px 0 16px;
+  color: var(--tenue);
+  font-size: 14px;
+}
+
+.medio {
+  align-self: center;
+  text-align: center;
+}
+
+.dif {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.caja-puntos svg {
+  display: block;
+}
+
+.puntos.antes circle {
+  fill: var(--contexto);
+}
+
+.puntos.ahora circle {
+  fill: var(--acento);
+}
+
+.leyenda-puntos {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--tenue);
+  font-size: 13px;
+}
+
+@media (max-width: 799px) {
+  .comparacion {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .medio {
+    order: 3;
+    text-align: left;
+  }
+
+  .comparacion .lado:last-of-type {
+    order: 2;
+  }
+
+  .leyenda-puntos {
+    order: 4;
   }
 }
 

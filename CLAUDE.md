@@ -49,7 +49,8 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   títulos con Source Serif 4 (`@fontsource-variable`, OFL) y un acento naranja quemado contra
   un gris de contexto (colores validados con el script de la skill de dataviz; ver la cabecera
   de `style.css`). Formato **relato** con Scrollama (MIT): el gráfico anual queda fijo y cada
-  paso resalta y anota años. Gráficos con Observable Plot (ISC), colores como variables CSS
+  paso resalta y anota años (franja de referencia 2014–2019, flecha con la caída). Antes del
+  relato, un bloque de comparación: pico contra hoy con un punto por víctima. Gráficos con Observable Plot (ISC), colores como variables CSS
   (el tema cambia sin redibujar). `relato.ts` arma los pasos **calculando los textos con los
   datos** y verificando las afirmaciones ("subió todos los años", "el máximo") antes de
   escribirlas; no atribuye causas. Después: mes a mes, tablas y método. Lee los datos de

@@ -1,0 +1,24 @@
+/**
+ * Carga de datos. La web lee los archivos commiteados en el repo, servidos por
+ * raw.githubusercontent.com (que permite CORS). En desarrollo, Vite sirve ../data en /data/.
+ */
+import { leerMensual, type Mes, type Resumen } from './serie'
+
+const RAW_BASE = 'https://raw.githubusercontent.com/Julianmmz/violencia-rosario/main/data/'
+
+export const DATA_BASE: string = import.meta.env.VITE_DATA_BASE ?? (import.meta.env.DEV ? '/data/' : RAW_BASE)
+
+async function bajar(ruta: string): Promise<Response> {
+  // Los datos cambian una vez por mes: el parámetro cambia cada hora para no quedar con copias viejas.
+  const res = await fetch(`${DATA_BASE}${ruta}?t=${Math.floor(Date.now() / 3_600_000)}`)
+  if (!res.ok) throw new Error(`${ruta}: HTTP ${res.status}`)
+  return res
+}
+
+export async function cargarResumen(): Promise<Resumen> {
+  return (await (await bajar('resumen.json')).json()) as Resumen
+}
+
+export async function cargarMensual(): Promise<Mes[]> {
+  return leerMensual(await (await bajar('homicidios_mensuales.csv')).text())
+}

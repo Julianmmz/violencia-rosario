@@ -5,4 +5,38 @@
 Homicidios y heridos por arma de fuego en Rosario, con datos públicos oficiales ordenados en
 series que se pueden comparar y descargar.
 
-> Estado: **diseño.** Ver [docs/diseno.md](docs/diseno.md).
+**Página: [julianmmz.github.io/violencia-rosario](https://julianmmz.github.io/violencia-rosario/)**
+
+> Estado: **datos de febrero de 2024 a noviembre de 2026 y página.** Las infografías nuevas
+> todavía se cargan a mano. Diseño en [docs/diseno.md](docs/diseno.md).
+
+## Qué muestra
+
+- Las víctimas de homicidio en el departamento Rosario en lo que va del año, comparadas con el
+  mismo período de cada año desde 2014.
+- La serie mes a mes desde febrero de 2024.
+- De dónde sale cada número y cómo se controla.
+
+## Datos
+
+| Archivo | Qué tiene |
+|---|---|
+| `data/homicidios_mensuales.csv` | Víctimas por mes y de qué infografía sale cada dato |
+| `data/resumen.json` | El acumulado del año y la serie enero–mes desde 2014, de la última infografía |
+| `data/osp/rosario/departamento/AAAA-MM.json` | Cada infografía leída, con el enlace y el sha256 del PDF |
+
+Fuentes: [Observatorio de Seguridad Pública de Santa Fe](https://www.santafe.gob.ar/ms/osp/)
+y, para el control, el [SNIC](https://datos.gob.ar/dataset?q=snic) (CC BY 4.0). Solo cifras
+agregadas: el proyecto no publica ubicaciones ni datos de las víctimas.
+
+## Cómo funciona
+
+Las infografías del Observatorio son imágenes. Cada lectura se controla contra la misma
+infografía (los meses suman el acumulado, el último mes es el total del mes, la serie termina
+en el acumulado) y no se guarda si no cierra. Contra el SNIC, 21 de 23 meses coinciden exactos
+y 2 difieren en una víctima, por correcciones del Observatorio.
+
+```
+uv sync && uv run pytest          # Python: listado, controles y datos
+cd web && npm ci && npm run dev   # página, con los datos de ../data
+```

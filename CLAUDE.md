@@ -16,7 +16,7 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
 - Fuentes verificadas y cruce SNIC–OSP en `docs/diseno.md`. Las infografías del OSP son
   imágenes: hay que leerlas con visión y validar contra sus propios totales.
 
-## Arquitectura actual (v0.1: listado y controles de las infografías)
+## Arquitectura actual (v0.2: datos 02/2024–11/2026 y página)
 
 - `src/violencia_rosario/red.py`: `get_json`, `get_bytes`, `get_text` con User-Agent
   (`VIOLENCIA_USER_AGENT`) y reintentos ante 5xx o errores de red. Solo biblioteca estándar.
@@ -39,5 +39,17 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   (02/2025 y 10/2025) difieren en 1, como las correcciones que el OSP hace entre informes.
   Las de enero–abril de 2025 figuran como "ciudad" en la web pero la imagen dice
   departamento: se cargaron como departamento. Serie mensual: 02/2024–11/2026.
-- Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta), la
-  serie anual 2014–2026 y la página.
+- `almacen.publicar()` regenera `homicidios_mensuales.csv` y `data/resumen.json` (serie
+  enero–mes desde 2014 de la infografía más nueva, con su fuente). Correrlo después de
+  guardar una lectura nueva.
+- **Ojo:** enero–noviembre de 2026 (87) empata con 2024 (87). Los textos de la página se
+  calculan (`describirPosicion` en `web/src/serie.ts`): no escribir "la más baja" a mano.
+- Web (`web/`): mismo stack que Río Rosario (Vite + TypeScript sin framework, vitest,
+  prettier; `theme.ts` copiado tal cual; CSS recortado del de Río Rosario). Una página: cifra
+  del año, 4 comparaciones, columnas por año (enero–mes) y por mes, tablas y método. Gráfico
+  propio en `barras.ts` (columnas de 48 px como máximo, etiqueta solo en el pico y el último,
+  tooltip con mouse, toque y teclado). Lee los datos de raw.githubusercontent.com; en
+  desarrollo, `../data`. Se publica con `pages.yml` (GitHub Pages, fuente: GitHub Actions).
+- Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
+  entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
+  `almacen.publicar()`.

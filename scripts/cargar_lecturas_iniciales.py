@@ -214,7 +214,7 @@ def main(indice_json):
             fuente["nota"] = "publicada como ciudad de Rosario; la imagen dice Departamento Rosario"
         ruta = almacen.guardar(almacen.a_dict(armar(anio, mes, datos), fuente, LEIDO_POR))
         print("ok", ruta.name)
-    almacen.escribir_serie(almacen.serie_mensual(almacen.cargar()))
+    almacen.publicar()
 
 
 if __name__ == "__main__":

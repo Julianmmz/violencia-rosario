@@ -67,7 +67,19 @@ def test_el_ultimo_mes_tiene_que_ser_el_total_del_mes():
 def test_faltan_meses():
     mala = copy.deepcopy(NOV_2026)
     del mala.ultimos_13[2]
-    assert any("13 meses" in p for p in validar(mala))
+    assert any("12 meses no son" in p for p in validar(mala))
+
+
+def test_doce_meses_tambien_valen():
+    corta = copy.deepcopy(NOV_2026)
+    del corta.ultimos_13[0]
+    assert validar(corta) == []
+
+
+def test_menos_de_doce_meses_no():
+    corta = copy.deepcopy(NOV_2026)
+    del corta.ultimos_13[:2]
+    assert any("tienen que ser 12 o 13" in p for p in validar(corta))
 
 
 def test_la_serie_tiene_que_terminar_en_el_acumulado():

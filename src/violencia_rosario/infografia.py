@@ -3,7 +3,8 @@
 La infografía es una imagen: los números los lee un modelo con visión. Lo que lee se
 controla contra la misma infografía, que repite cada dato en más de un lugar:
 
-- "últimos 13 meses": 13 barras, del mismo mes del año anterior al mes del informe;
+- "últimos meses": 13 barras (12 en las de principios de 2025) que terminan en el mes del
+  informe;
 - "acumulado": el total del año hasta el mes del informe;
 - "mes": el total del mes del informe (es la última barra);
 - "serie": el total enero–mes del informe de cada año desde 2014 (el último es el acumulado).
@@ -24,6 +25,7 @@ class Lectura:
     mes: int
     alcance: str  # "departamento" o "ciudad"
     ultimos_13: list[tuple[int, int, int]]  # (año, mes, víctimas), del más viejo al más nuevo
+    # Se llama así por el formato actual; las primeras infografías traen 12 meses.
     acumulado: int
     total_mes: int
     serie: dict[int, int] = field(default_factory=dict)  # año -> víctimas enero–mes
@@ -42,10 +44,13 @@ def validar(lectura: Lectura) -> list[str]:
     if not 1 <= m <= 12:
         return [f"mes fuera de rango: {m}"]
 
-    esperados = meses_esperados(a, m)
+    n = len(lectura.ultimos_13)
+    esperados = meses_esperados(a, m, n)
     leidos = [(x, y) for x, y, _ in lectura.ultimos_13]
-    if leidos != esperados:
-        problemas.append(f"los 13 meses no son {esperados[0]}…{esperados[-1]}: {leidos}")
+    if n not in (12, 13):
+        problemas.append(f"hay {n} meses: tienen que ser 12 o 13")
+    elif leidos != esperados:
+        problemas.append(f"los {n} meses no son {esperados[0]}…{esperados[-1]}: {leidos}")
 
     valores = [v for *_, v in lectura.ultimos_13]
     if any(v < 0 for v in valores):

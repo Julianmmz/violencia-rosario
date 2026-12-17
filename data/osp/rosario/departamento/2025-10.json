@@ -1,0 +1,94 @@
+{
+ "anio": 2025,
+ "mes": 10,
+ "alcance": "departamento",
+ "ultimos_13": [
+  [
+   2024,
+   10,
+   9
+  ],
+  [
+   2024,
+   11,
+   7
+  ],
+  [
+   2024,
+   12,
+   5
+  ],
+  [
+   2025,
+   1,
+   21
+  ],
+  [
+   2025,
+   2,
+   10
+  ],
+  [
+   2025,
+   3,
+   7
+  ],
+  [
+   2025,
+   4,
+   10
+  ],
+  [
+   2025,
+   5,
+   14
+  ],
+  [
+   2025,
+   6,
+   7
+  ],
+  [
+   2025,
+   7,
+   7
+  ],
+  [
+   2025,
+   8,
+   6
+  ],
+  [
+   2025,
+   9,
+   3
+  ],
+  [
+   2025,
+   10,
+   10
+  ]
+ ],
+ "acumulado": 95,
+ "total_mes": 10,
+ "serie": {
+  "2014": 208,
+  "2015": 192,
+  "2016": 160,
+  "2017": 131,
+  "2018": 168,
+  "2019": 140,
+  "2020": 178,
+  "2021": 200,
+  "2022": 248,
+  "2023": 219,
+  "2024": 80,
+  "2025": 95
+ },
+ "fuente": {
+  "pagina": "https://www.santafe.gob.ar/ms/osp/informs/infografia-mensual-sobre-homicidios-dolosos-ocurridos-en-el-departamento-rosario-octubre-2025/",
+  "pdf": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/46/2025/11/Infografia-Homicidios-Rosario-10.2025.pdf",
+  "sha256": "2ee9986d5e6fa6c00625e4c362d1d2a7aa319f83dcebea46d598f52366a9d80b"
+ },
+ "leido_por": "Claude, lectura de la imagen (17/12/2026)"
+}

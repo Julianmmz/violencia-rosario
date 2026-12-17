@@ -1,0 +1,90 @@
+{
+ "anio": 2025,
+ "mes": 1,
+ "alcance": "departamento",
+ "ultimos_13": [
+  [
+   2024,
+   2,
+   7
+  ],
+  [
+   2024,
+   3,
+   11
+  ],
+  [
+   2024,
+   4,
+   10
+  ],
+  [
+   2024,
+   5,
+   8
+  ],
+  [
+   2024,
+   6,
+   5
+  ],
+  [
+   2024,
+   7,
+   7
+  ],
+  [
+   2024,
+   8,
+   3
+  ],
+  [
+   2024,
+   9,
+   2
+  ],
+  [
+   2024,
+   10,
+   9
+  ],
+  [
+   2024,
+   11,
+   6
+  ],
+  [
+   2024,
+   12,
+   5
+  ],
+  [
+   2025,
+   1,
+   19
+  ]
+ ],
+ "acumulado": 19,
+ "total_mes": 19,
+ "serie": {
+  "2014": 28,
+  "2015": 28,
+  "2016": 18,
+  "2017": 18,
+  "2018": 21,
+  "2019": 13,
+  "2020": 23,
+  "2021": 15,
+  "2022": 28,
+  "2023": 26,
+  "2024": 17,
+  "2025": 19
+ },
+ "fuente": {
+  "pagina": "https://www.santafe.gob.ar/ms/osp/informs/infografia-mensual-sobre-homicidios-dolosos-ocurridos-en-la-ciudad-de-rosario-enero-2025/",
+  "pdf": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/46/2025/02/Infografia-Homicidios-Rosario-01.2025.pdf",
+  "sha256": "71618e32df1f30c76255ff5d46d783e6a4c842dcccc6b643940f46a6ae87b2dc",
+  "nota": "publicada como ciudad de Rosario; la imagen dice Departamento Rosario"
+ },
+ "leido_por": "Claude, lectura de la imagen (17/12/2026)"
+}

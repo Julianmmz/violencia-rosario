@@ -1,0 +1,95 @@
+{
+ "anio": 2025,
+ "mes": 4,
+ "alcance": "departamento",
+ "ultimos_13": [
+  [
+   2024,
+   4,
+   10
+  ],
+  [
+   2024,
+   5,
+   8
+  ],
+  [
+   2024,
+   6,
+   5
+  ],
+  [
+   2024,
+   7,
+   7
+  ],
+  [
+   2024,
+   8,
+   3
+  ],
+  [
+   2024,
+   9,
+   2
+  ],
+  [
+   2024,
+   10,
+   9
+  ],
+  [
+   2024,
+   11,
+   7
+  ],
+  [
+   2024,
+   12,
+   5
+  ],
+  [
+   2025,
+   1,
+   21
+  ],
+  [
+   2025,
+   2,
+   9
+  ],
+  [
+   2025,
+   3,
+   7
+  ],
+  [
+   2025,
+   4,
+   9
+  ]
+ ],
+ "acumulado": 46,
+ "total_mes": 9,
+ "serie": {
+  "2014": 103,
+  "2015": 89,
+  "2016": 70,
+  "2017": 54,
+  "2018": 82,
+  "2019": 57,
+  "2020": 70,
+  "2021": 79,
+  "2022": 98,
+  "2023": 102,
+  "2024": 45,
+  "2025": 46
+ },
+ "fuente": {
+  "pagina": "https://www.santafe.gob.ar/ms/osp/informs/infografia-mensual-sobre-homicidios-dolosos-ocurridos-en-la-ciudad-de-rosario-abril-2025/",
+  "pdf": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/46/2025/05/Infografia-Homicidios-Rosario-04.2025.pdf",
+  "sha256": "f469f903170c2b6788fd8df19f1dd5ee6cc267459088c55acba9ea22be340d26",
+  "nota": "publicada como ciudad de Rosario; la imagen dice Departamento Rosario"
+ },
+ "leido_por": "Claude, lectura de la imagen (17/12/2026)"
+}

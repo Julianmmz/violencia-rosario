@@ -29,5 +29,15 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   meses del año = acumulado, serie 2014–año sin huecos y terminada en el acumulado.
   `diferencias()` compara dos lecturas del mismo alcance: el OSP corrige con atraso, así
   que una diferencia se informa y gana la más nueva.
-- Pendiente: el lector con visión (PDF a imagen y modelo), guardar las lecturas en
-  `data/` y la página.
+- `src/violencia_rosario/almacen.py`: lecturas en `data/osp/rosario/<alcance>/AAAA-MM.json`
+  (con fuente: página, PDF, sha256, y `leido_por`) y `data/homicidios_mensuales.csv`
+  (alcance, año, mes, víctimas, infografía de la que sale; gana la más nueva). `guardar()`
+  no guarda una lectura que no pasa `validar()`. `tests/test_datos.py` revalida todo `data/`.
+- **Carga inicial (17/12/2026):** las 23 infografías las leyó Claude mirando cada imagen
+  (`scripts/cargar_lecturas_iniciales.py`, con las notas de la fuente). Las 23 pasan los
+  controles. Contra el SNIC (otra fuente, en CSV) coinciden 21 de 23 meses; los otros 2
+  (02/2025 y 10/2025) difieren en 1, como las correcciones que el OSP hace entre informes.
+  Las de enero–abril de 2025 figuran como "ciudad" en la web pero la imagen dice
+  departamento: se cargaron como departamento. Serie mensual: 02/2024–11/2026.
+- Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta), la
+  serie anual 2014–2026 y la página.

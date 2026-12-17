@@ -8,7 +8,8 @@ series que se pueden comparar y descargar.
 **Página: [julianmmz.github.io/violencia-rosario](https://julianmmz.github.io/violencia-rosario/)**
 
 > Estado: **datos de febrero de 2024 a noviembre de 2026 y página.** Las infografías nuevas
-> todavía se cargan a mano. Diseño en [docs/diseno.md](docs/diseno.md).
+> las lee un lector automático con Claude, una vez por semana. Diseño en
+> [docs/diseno.md](docs/diseno.md).
 
 ## Qué muestra
 
@@ -40,7 +41,13 @@ infografía (los meses suman el acumulado, el último mes es el total del mes, l
 en el acumulado) y no se guarda si no cierra. Contra el SNIC, 21 de 23 meses coinciden exactos
 y 2 difieren en una víctima, por correcciones del Observatorio.
 
+Las infografías nuevas las lee Claude (`scripts/leer_infografias.py`, todos los lunes en
+GitHub Actions): lee cada una dos veces, y se guarda solo si las dos lecturas coinciden, pasan
+los mismos controles y no cambian demasiado los meses de la infografía anterior. Si no, el
+job falla y la infografía se revisa a mano.
+
 ```
 uv sync && uv run pytest          # Python: listado, controles y datos
 cd web && npm ci && npm run dev   # página, con los datos de ../data
+uv run --group lector python scripts/leer_infografias.py --pendientes  # qué falta leer
 ```

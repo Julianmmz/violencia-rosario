@@ -74,6 +74,13 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   (−38 %) se verificó: el informe SNIC 2025 dice que la tasa de robos cae en todas las
   provincias (−21 % el país) y no anota cambios de metodología para Santa Fe. Son hechos
   registrados (denuncias). En la web, sección "Robos" (`web/src/robos.ts`).
-- Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
-  entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
-  `almacen.publicar()`.
+- `src/violencia_rosario/lector.py` + `scripts/leer_infografias.py`: **lector automático**.
+  Manda el PDF a Claude (`claude-opus-5-5`, effort high, structured outputs con `ESQUEMA`,
+  fallback del servidor si declina) y pide solo la sección "Resumen". Lee **dos veces**: las
+  dos lecturas tienen que ser iguales, pasar `validar()`, coincidir en año/mes/alcance con la
+  página, y contra la lectura anterior cambiar a lo sumo 2 víctimas por mes y 3 meses. Si no,
+  `LecturaRechazada` y no se guarda. El SDK (`anthropic`) está en el grupo `lector` y se
+  importa solo al crear el cliente: el resto sigue sin dependencias. `tests/test_lector.py`
+  usa un cliente falso. `--pendientes` lista sin API; `--evaluar N` relee N ya cargadas y
+  compara sin guardar. `.github/workflows/infografias.yml` lo corre los lunes y commitea
+  `data/` a main; necesita el secreto `ANTHROPIC_API_KEY` (lo carga Julián en GitHub).

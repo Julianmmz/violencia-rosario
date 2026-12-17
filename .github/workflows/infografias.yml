@@ -1,0 +1,59 @@
+name: Infografías
+
+# Busca infografías nuevas del OSP una vez por semana, las lee con Claude y, si pasan los
+# controles, las guarda en data/ con un commit a main. La página lee data/ directo del repo,
+# así que se actualiza sola. Una lectura rechazada hace fallar el job (llega el mail de
+# GitHub) y queda explicada en el resumen del job, para revisarla a mano.
+#
+# Necesita el secreto ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions).
+
+on:
+  schedule:
+    - cron: '23 14 * * 1' # lunes 11:23 de Argentina
+  workflow_dispatch:
+    inputs:
+      evaluar:
+        description: 'Releer N infografías ya cargadas y comparar, sin guardar (0 = leer las nuevas)'
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency: infografias
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --group lector
+
+      - name: Leer
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVALUAR: ${{ inputs.evaluar || '0' }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "Falta el secreto ANTHROPIC_API_KEY. Pendientes:" | tee -a "$GITHUB_STEP_SUMMARY"
+            uv run python scripts/leer_infografias.py --pendientes | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$EVALUAR" != "0" ]; then
+            uv run python scripts/leer_infografias.py --evaluar "$EVALUAR"
+          else
+            uv run python scripts/leer_infografias.py
+          fi
+
+      - name: Guardar lo leído
+        if: always() && (inputs.evaluar || '0') == '0'
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "Sin cambios en data/."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Datos: infografías nuevas del OSP (lector automático)"
+          git push

@@ -1,12 +1,13 @@
 import '@fontsource-variable/source-serif-4'
 import './style.css'
 import scrollama from 'scrollama'
-import { cargarHorarios, cargarMensual, cargarResumen, cargarZonas } from './datos'
+import { cargarHorarios, cargarMensual, cargarResumen, cargarRobos, cargarZonas } from './datos'
 import {
   calorHorarios,
   franjasPeriodos,
   graficoAnual,
   graficoMensual,
+  graficoRobos,
   mapaDistritos,
   pesasDistritos,
   puntos,
@@ -33,6 +34,7 @@ import {
   tabla,
   textoHorarios,
 } from './horarios'
+import { serieRobos, textoRobos } from './robos'
 import { currentTheme, initTheme } from './theme'
 import { compararDistritos, proyectar, textoDistritos } from './zonas'
 
@@ -197,6 +199,41 @@ async function horarios(): Promise<() => void> {
   return dibujar
 }
 
+/** Robos por año (SNIC). Si no cargan, la sección se oculta. */
+async function robos(): Promise<() => void> {
+  const seccion = document.querySelector<HTMLElement>('.robos')!
+  let r
+  try {
+    r = await cargarRobos()
+  } catch {
+    seccion.hidden = true
+    return () => {}
+  }
+  const s = serieRobos(r)
+  texto('robos-nota', textoRobos(r))
+  texto(
+    'robos-titulo',
+    `Robos registrados por año en el departamento Rosario, ${s[0].anio}–${s[s.length - 1].anio}`,
+  )
+  filas(
+    'tabla-robos',
+    s
+      .map((a, i) => [
+        String(a.anio),
+        n(a.hechos),
+        a.tasa.toLocaleString('es-AR', { maximumFractionDigits: 0 }),
+        i > 0 ? porcentaje(variacion(s[i - 1].hechos, a.hechos)) : '—',
+      ])
+      .reverse(),
+  )
+  const dibujar = () => {
+    const c = $('grafico-robos')
+    c.replaceChildren(graficoRobos(s, Math.max(c.clientWidth, 280), c.clientHeight || 280))
+  }
+  dibujar()
+  return dibujar
+}
+
 function armarPasos(lista: Paso[]) {
   $('pasos').replaceChildren(
     ...lista.map((p, i) => {
@@ -290,7 +327,11 @@ async function iniciar() {
 
   dibujarAnual()
   if (meses.length) dibujarMensual()
-  const [dibujarDistritos, dibujarHorarios] = await Promise.all([distritos(), horarios()])
+  const [dibujarDistritos, dibujarHorarios, dibujarRobos] = await Promise.all([
+    distritos(),
+    horarios(),
+    robos(),
+  ])
 
   const scroller = scrollama()
   scroller
@@ -314,6 +355,7 @@ async function iniciar() {
       if (meses.length) dibujarMensual()
       dibujarDistritos()
       dibujarHorarios()
+      dibujarRobos()
     }, 150)
   })
 }

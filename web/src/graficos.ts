@@ -9,6 +9,7 @@ import * as Plot from '@observablehq/plot'
 import type { Banda, Paso } from './relato'
 import { mesLargo, nombreMes, porcentaje, variacion, type Anual, type Mes } from './serie'
 import { puntoEtiqueta, type FilaDistrito, type Limites } from './zonas'
+import type { AnioRobos } from './robos'
 
 const ESTILO = {
   background: 'transparent',
@@ -493,6 +494,58 @@ export function calorHorarios(
           x: 'franja',
           y: 'dia',
           title: (c: Celda) => `${c.dia[0].toUpperCase()}${c.dia.slice(1)}, ${c.franja}: ${n(c.v)} víctimas`,
+        }),
+      ),
+    ],
+  })
+}
+
+/** Robos por año: el último en acento, el resto contexto; etiquetas en el pico y el último. */
+export function graficoRobos(serie: AnioRobos[], ancho: number, alto: number): SVGSVGElement | HTMLElement {
+  const ultimo = serie[serie.length - 1]
+  const pico = serie.reduce((a, b) => (b.hechos > a.hechos ? b : a))
+  const anotados = [pico, ultimo]
+  const cada = ancho < 520 ? 5 : 2
+  return Plot.plot({
+    width: ancho,
+    height: alto,
+    marginLeft: 56,
+    marginRight: 20,
+    marginTop: 24,
+    style: ESTILO,
+    ariaLabel: `Robos registrados por año en el departamento Rosario, de ${serie[0].anio} a ${ultimo.anio}.`,
+    x: {
+      type: 'band',
+      label: null,
+      padding: 0.15,
+      tickSize: 0,
+      tickFormat: (a: number) => ((ultimo.anio - a) % cada === 0 ? String(a) : ''),
+    },
+    y: { label: null, grid: true, nice: true, ticks: 4, tickSize: 0, tickFormat: (v: number) => n(v) },
+    marks: [
+      Plot.barY(serie, {
+        x: 'anio',
+        y: 'hechos',
+        fill: (d: AnioRobos) => (d.anio === ultimo.anio ? 'var(--acento)' : 'var(--contexto)'),
+        ry2: 3,
+      }),
+      Plot.text(anotados, {
+        x: 'anio',
+        y: 'hechos',
+        text: (d: AnioRobos) => n(d.hechos),
+        dy: -9,
+        fontWeight: 700,
+        fontSize: 12,
+        fill: (d: AnioRobos) => (d.anio === ultimo.anio ? 'var(--acento)' : 'var(--tinta)'),
+      }),
+      Plot.ruleY([0], { stroke: 'var(--eje)' }),
+      Plot.tip(
+        serie,
+        Plot.pointerX({
+          x: 'anio',
+          y: 'hechos',
+          title: (d: AnioRobos) =>
+            `${d.anio}: ${n(d.hechos)} robos (${d.tasa.toLocaleString('es-AR', { maximumFractionDigits: 0 })} cada 100.000 habitantes)`,
         }),
       ),
     ],

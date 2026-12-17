@@ -4,6 +4,7 @@
  */
 import { leerMensual, type Mes, type Resumen } from './serie'
 import type { Horarios } from './horarios'
+import type { Robos } from './robos'
 import type { Conteos, Limites } from './zonas'
 
 const RAW_BASE = 'https://raw.githubusercontent.com/Julianmmz/violencia-rosario/main/data/'
@@ -35,4 +36,8 @@ export async function cargarZonas(): Promise<[Conteos, Limites]> {
 
 export async function cargarHorarios(): Promise<Horarios> {
   return (await (await bajar('horarios/homicidios_por_horario.json')).json()) as Horarios
+}
+
+export async function cargarRobos(): Promise<Robos> {
+  return (await (await bajar('robos/robos_anuales.json')).json()) as Robos
 }

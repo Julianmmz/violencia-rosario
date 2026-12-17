@@ -55,7 +55,7 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   datos** y verificando las afirmaciones ("subió todos los años", "el máximo") antes de
   escribirlas; no atribuye causas. Después: mes a mes, tablas y método. Lee los datos de
   raw.githubusercontent.com; en desarrollo, `../data`. Se publica con `pages.yml`.
-- `scripts/snic_rosario.py` baja el SNIC una vez y publica `data/zonas/` y `data/horarios/`.
+- `scripts/snic_rosario.py` baja el SNIC y publica `data/zonas/`, `data/horarios/` y `data/robos/`.
   Correrlo cuando el SNIC publique un año nuevo.
 - `src/violencia_rosario/zonas.py`: víctimas por distrito de la ciudad. Límites: WMS de infomapa (Municipalidad), que solo da SVG; `limites_desde_svg()` lo
   pasa a GeoJSON y nombra cada polígono con su etiqueta (falla si no cierra). datos.rosario y
@@ -68,8 +68,12 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   franja de 3 horas (la hora del SNIC suele estar redondeada). Todas tienen fecha y hora. En la
   web, sección "A qué hora": % por franja de los 4 años altos contra los 2 últimos, y un mapa
   de calor día × franja; textos calculados (`web/src/horarios.ts`).
-- Robos: el SNIC solo los da por año y departamento (`snic-departamentos-anual.csv`), sin zona
-  ni hora. La caída de 2025 (−38 %) hay que verificarla antes de publicarla.
+- `src/violencia_rosario/robos.py`: robos por año del departamento Rosario y del país (suma
+  de departamentos), de `snic-departamentos-anual.csv` (otro archivo del SNIC, ~70 MB, `;` y
+  coma decimal). Sin zona ni hora: no hay datos públicos de robos más finos. La caída de 2025
+  (−38 %) se verificó: el informe SNIC 2025 dice que la tasa de robos cae en todas las
+  provincias (−21 % el país) y no anota cambios de metodología para Santa Fe. Son hechos
+  registrados (denuncias). En la web, sección "Robos" (`web/src/robos.ts`).
 - Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
   entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
   `almacen.publicar()`.

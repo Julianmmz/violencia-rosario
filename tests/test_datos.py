@@ -54,3 +54,14 @@ def test_homicidios_por_horario_coherentes():
         total = sum(map(sum, tabla))
         assert total > 0, anio
         assert h["sin_horario"][anio] <= 0.05 * (total + h["sin_horario"][anio]), anio
+
+
+def test_robos_anuales_coherentes():
+    from violencia_rosario import robos
+
+    r = json.loads(robos.SALIDA.read_text(encoding="utf-8"))
+    anios = sorted(map(int, r["rosario"]))
+    assert anios == list(range(anios[0], anios[-1] + 1)), "años con huecos"
+    for a, v in r["rosario"].items():
+        assert 0 < v["hechos"] < r["pais"][a], a
+        assert v["tasa"] > 0, a

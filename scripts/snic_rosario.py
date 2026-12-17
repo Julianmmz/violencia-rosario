@@ -1,14 +1,15 @@
-"""Baja los límites de los distritos y el SNIC, y publica las víctimas por distrito.
+"""Baja el SNIC y los límites de los distritos, y publica lo que sale del SNIC.
 
-    uv run python scripts/zonas_rosario.py
+    uv run python scripts/snic_rosario.py
 
-Escribe `data/zonas/distritos.geojson` y `data/zonas/victimas_por_distrito.json`. Correrlo
-cuando el SNIC publique un año nuevo (sale una vez por año).
+Escribe `data/zonas/` (víctimas por distrito de la ciudad) y `data/horarios/` (víctimas del
+departamento por día y franja horaria). Correrlo cuando el SNIC publique un año nuevo (sale
+una vez por año).
 """
 
 from datetime import date
 
-from violencia_rosario import red, zonas
+from violencia_rosario import horarios, red, zonas
 
 
 def main() -> None:
@@ -23,6 +24,9 @@ def main() -> None:
     salida = zonas.publicar(csv_snic, limites, "nombre", fuente_limites)
     for anio, fila in salida["victimas"].items():
         print(anio, fila)
+    por_horario = horarios.publicar(csv_snic)
+    for anio, tabla in por_horario["victimas"].items():
+        print(anio, sum(map(sum, tabla)), "sin horario:", por_horario["sin_horario"][anio])
 
 
 if __name__ == "__main__":

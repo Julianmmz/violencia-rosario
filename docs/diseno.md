@@ -39,6 +39,7 @@ Descartadas: `snic-departamentos-mes-sexo.csv` (el enlace del catálogo da 404 e
    - Comparación con el resto de la provincia y otras ciudades.
    - Por distrito de la ciudad (hecho: `zonas.py`), contando las víctimas del SNIC en los
      seis distritos municipales. Nada más chico que un distrito.
+   - Por día de la semana y franja de tres horas (hecho: `horarios.py`), del SNIC.
    - Cómo se armó cada número, con enlace al informe original.
 
 ## Reglas

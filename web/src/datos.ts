@@ -3,6 +3,7 @@
  * raw.githubusercontent.com (que permite CORS). En desarrollo, Vite sirve ../data en /data/.
  */
 import { leerMensual, type Mes, type Resumen } from './serie'
+import type { Horarios } from './horarios'
 import type { Conteos, Limites } from './zonas'
 
 const RAW_BASE = 'https://raw.githubusercontent.com/Julianmmz/violencia-rosario/main/data/'
@@ -30,4 +31,8 @@ export async function cargarZonas(): Promise<[Conteos, Limites]> {
     bajar('zonas/distritos.geojson'),
   ])
   return [(await c.json()) as Conteos, (await l.json()) as Limites]
+}
+
+export async function cargarHorarios(): Promise<Horarios> {
+  return (await (await bajar('horarios/homicidios_por_horario.json')).json()) as Horarios
 }

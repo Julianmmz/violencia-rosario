@@ -55,14 +55,21 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   datos** y verificando las afirmaciones ("subió todos los años", "el máximo") antes de
   escribirlas; no atribuye causas. Después: mes a mes, tablas y método. Lee los datos de
   raw.githubusercontent.com; en desarrollo, `../data`. Se publica con `pages.yml`.
-- `src/violencia_rosario/zonas.py` + `scripts/zonas_rosario.py`: víctimas por distrito de la
-  ciudad. Límites: WMS de infomapa (Municipalidad), que solo da SVG; `limites_desde_svg()` lo
+- `scripts/snic_rosario.py` baja el SNIC una vez y publica `data/zonas/` y `data/horarios/`.
+  Correrlo cuando el SNIC publique un año nuevo.
+- `src/violencia_rosario/zonas.py`: víctimas por distrito de la ciudad. Límites: WMS de infomapa (Municipalidad), que solo da SVG; `limites_desde_svg()` lo
   pasa a GeoJSON y nombra cada polígono con su etiqueta (falla si no cierra). datos.rosario y
   datosabiertos.rosario cortan la conexión desde la nube. Cada víctima del SNIC (ciudad,
   localidad 270) va al distrito que contiene el centro de su radio censal. Se publican solo
-  conteos (`data/zonas/`). Correr el script cuando el SNIC publique un año nuevo. En la web,
+  conteos (`data/zonas/`). En la web,
   sección "Por distrito": el año con más víctimas contra el último, dos mapas con la misma
   escala y un gráfico de antes → ahora; los textos se calculan (`web/src/zonas.ts`).
+- `src/violencia_rosario/horarios.py`: víctimas del departamento por año, día de la semana y
+  franja de 3 horas (la hora del SNIC suele estar redondeada). Todas tienen fecha y hora. En la
+  web, sección "A qué hora": % por franja de los 4 años altos contra los 2 últimos, y un mapa
+  de calor día × franja; textos calculados (`web/src/horarios.ts`).
+- Robos: el SNIC solo los da por año y departamento (`snic-departamentos-anual.csv`), sin zona
+  ni hora. La caída de 2025 (−38 %) hay que verificarla antes de publicarla.
 - Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
   entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
   `almacen.publicar()`.

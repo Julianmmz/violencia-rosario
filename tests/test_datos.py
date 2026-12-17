@@ -41,3 +41,16 @@ def test_victimas_por_distrito_coherentes_con_los_limites():
         assert all(v >= 0 for v in fila.values())
         # Casi todas las víctimas tienen distrito: si no, cambió algo en la fuente.
         assert fila[zonas.SIN_UBICAR] <= 0.05 * sum(fila.values()), anio
+
+
+def test_homicidios_por_horario_coherentes():
+    from violencia_rosario import horarios
+
+    h = json.loads(horarios.SALIDA.read_text(encoding="utf-8"))
+    assert h["horas_por_franja"] * horarios.FRANJAS == 24
+    assert len(h["dias"]) == 7
+    for anio, tabla in h["victimas"].items():
+        assert len(tabla) == 7 and all(len(d) == horarios.FRANJAS for d in tabla), anio
+        total = sum(map(sum, tabla))
+        assert total > 0, anio
+        assert h["sin_horario"][anio] <= 0.05 * (total + h["sin_horario"][anio]), anio

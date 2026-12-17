@@ -1,8 +1,16 @@
 import '@fontsource-variable/source-serif-4'
 import './style.css'
 import scrollama from 'scrollama'
-import { cargarMensual, cargarResumen, cargarZonas } from './datos'
-import { graficoAnual, graficoMensual, mapaDistritos, pesasDistritos, puntos } from './graficos'
+import { cargarHorarios, cargarMensual, cargarResumen, cargarZonas } from './datos'
+import {
+  calorHorarios,
+  franjasPeriodos,
+  graficoAnual,
+  graficoMensual,
+  mapaDistritos,
+  pesasDistritos,
+  puntos,
+} from './graficos'
 import { bandaInicial, pasos, type Paso } from './relato'
 import {
   comparar,
@@ -16,6 +24,15 @@ import {
   type Mes,
   type Resumen,
 } from './serie'
+import {
+  anios as aniosHorarios,
+  etiquetaFranja,
+  etiquetaPeriodo,
+  periodos,
+  porFranja,
+  tabla,
+  textoHorarios,
+} from './horarios'
 import { currentTheme, initTheme } from './theme'
 import { compararDistritos, proyectar, textoDistritos } from './zonas'
 
@@ -148,6 +165,38 @@ async function distritos(): Promise<() => void> {
   return dibujar
 }
 
+/** Horarios (SNIC). Si no cargan, la sección se oculta. */
+async function horarios(): Promise<() => void> {
+  const seccion = document.querySelector<HTMLElement>('.horarios')!
+  let h
+  try {
+    h = await cargarHorarios()
+  } catch {
+    seccion.hidden = true
+    return () => {}
+  }
+  const todos = aniosHorarios(h)
+  const [antes, ahora] = periodos(h)
+  const etiquetas = h.victimas[todos[0]][0].map((_, f) => etiquetaFranja(f, h.horas_por_franja))
+  const nombres: [string, string] = [etiquetaPeriodo(antes), etiquetaPeriodo(ahora)]
+  texto('horarios-nota', textoHorarios(h))
+  texto('franjas-titulo', `Qué parte de los homicidios cae en cada franja horaria`)
+  texto('franjas-antes', `${nombres[0]} (años altos)`)
+  texto('franjas-ahora', `${nombres[1]} (después de la caída)`)
+  texto('calor-titulo', `Víctimas por día y hora, ${todos[0]}–${todos[todos.length - 1]}`)
+  const fAntes = porFranja(tabla(h, antes.anios))
+  const fAhora = porFranja(tabla(h, ahora.anios))
+  const t = tabla(h, todos)
+  const dibujar = () => {
+    const a = $('grafico-franjas')
+    a.replaceChildren(franjasPeriodos(fAntes, fAhora, etiquetas, nombres, Math.max(a.clientWidth, 280)))
+    const b = $('grafico-calor')
+    b.replaceChildren(calorHorarios(t, h.dias, etiquetas, Math.max(b.clientWidth, 280)))
+  }
+  dibujar()
+  return dibujar
+}
+
 function armarPasos(lista: Paso[]) {
   $('pasos').replaceChildren(
     ...lista.map((p, i) => {
@@ -241,7 +290,7 @@ async function iniciar() {
 
   dibujarAnual()
   if (meses.length) dibujarMensual()
-  const dibujarDistritos = await distritos()
+  const [dibujarDistritos, dibujarHorarios] = await Promise.all([distritos(), horarios()])
 
   const scroller = scrollama()
   scroller
@@ -264,6 +313,7 @@ async function iniciar() {
       dibujarAnual()
       if (meses.length) dibujarMensual()
       dibujarDistritos()
+      dibujarHorarios()
     }, 150)
   })
 }

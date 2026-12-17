@@ -16,7 +16,7 @@ Un relato que se recorre bajando: el gráfico de cada año desde 2014 queda fijo
 la suba hasta 2022, la caída de 2024 y dónde está el año actual. Los textos se calculan con
 los datos, así que se actualizan solos. Después, un mapa por distrito de la ciudad (el año
 con más víctimas contra el último, con datos del SNIC: solo totales por distrito, nunca
-puntos), la serie mes a mes, las tablas y de dónde
+puntos), a qué hora y qué día ocurren, la serie mes a mes, las tablas y de dónde
 sale cada número. Hecho con [Observable Plot](https://github.com/observablehq/plot) y
 [Scrollama](https://github.com/russellsamora/scrollama).
 

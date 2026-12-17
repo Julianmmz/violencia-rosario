@@ -357,3 +357,144 @@ export function pesasDistritos(
     ],
   })
 }
+
+interface FilaFranja {
+  franja: string
+  periodo: string
+  pct: number
+  actual: boolean
+}
+
+/** Parte de los homicidios de cada franja horaria: el período anterior (gris) y el último (acento). */
+export function franjasPeriodos(
+  antes: number[],
+  ahora: number[],
+  etiquetas: string[],
+  nombres: [string, string],
+  ancho: number,
+): SVGSVGElement | HTMLElement {
+  const total = (v: number[]) => v.reduce((a, b) => a + b, 0)
+  const filas: FilaFranja[] = []
+  for (const [serie, nombre, actual] of [
+    [antes, nombres[0], false],
+    [ahora, nombres[1], true],
+  ] as const) {
+    const t = total(serie)
+    serie.forEach((v, i) =>
+      filas.push({ franja: etiquetas[i], periodo: nombre, pct: Math.round((v / t) * 100), actual }),
+    )
+  }
+  const chico = ancho < 520
+  return Plot.plot({
+    width: ancho,
+    height: 260,
+    marginLeft: 36,
+    marginBottom: 32,
+    marginTop: 20,
+    style: ESTILO,
+    ariaLabel: `Porcentaje de homicidios por franja horaria, ${nombres[0]} y ${nombres[1]}.`,
+    fx: {
+      label: null,
+      domain: etiquetas,
+      padding: 0.15,
+      tickSize: 0,
+      tickFormat: (e: string) => (chico ? e.split('–')[0] : e),
+    },
+    x: { axis: null, domain: nombres, padding: 0.08 },
+    y: { label: null, grid: true, ticks: 4, tickSize: 0, tickFormat: (v: number) => `${v} %` },
+    marks: [
+      Plot.barY(filas, {
+        fx: 'franja',
+        x: 'periodo',
+        y: 'pct',
+        fill: (f: FilaFranja) => (f.actual ? 'var(--acento)' : 'var(--contexto)'),
+        ry2: 3,
+      }),
+      Plot.text(
+        filas.filter((f) => f.actual && !chico),
+        {
+          fx: 'franja',
+          x: 'periodo',
+          y: 'pct',
+          text: (f: FilaFranja) => `${f.pct}`,
+          dy: -8,
+          fill: 'var(--acento)',
+          fontWeight: 700,
+          fontSize: 12,
+        },
+      ),
+      Plot.ruleY([0], { stroke: 'var(--eje)' }),
+      Plot.tip(
+        filas,
+        Plot.pointer({
+          fx: 'franja',
+          x: 'periodo',
+          y: 'pct',
+          title: (f: FilaFranja) => `${f.franja}, ${f.periodo}: ${f.pct} % de los homicidios`,
+        }),
+      ),
+    ],
+  })
+}
+
+interface Celda {
+  dia: string
+  franja: string
+  v: number
+}
+
+/** Día de la semana × franja horaria, todos los años juntos: más intenso, más víctimas. */
+export function calorHorarios(
+  t: number[][],
+  dias: string[],
+  etiquetas: string[],
+  ancho: number,
+): SVGSVGElement | HTMLElement {
+  const celdas: Celda[] = t.flatMap((fila, d) =>
+    fila.map((v, f) => ({ dia: dias[d], franja: etiquetas[f], v })),
+  )
+  const maximo = Math.max(...celdas.map((c) => c.v))
+  const chico = ancho < 520
+  const corto = (d: string) => d.slice(0, 3)
+  return Plot.plot({
+    width: ancho,
+    height: 7 * (chico ? 34 : 40) + 36,
+    marginLeft: chico ? 40 : 76,
+    marginTop: 28,
+    style: ESTILO,
+    ariaLabel: 'Víctimas de homicidio por día de la semana y franja horaria.',
+    x: {
+      label: null,
+      axis: 'top',
+      domain: etiquetas,
+      tickSize: 0,
+      padding: 0.06,
+      tickFormat: (e: string) => (chico ? e.split('–')[0] : e),
+    },
+    y: { label: null, domain: dias, tickSize: 0, padding: 0.06, tickFormat: chico ? corto : undefined },
+    marks: [
+      Plot.cell(celdas, {
+        x: 'franja',
+        y: 'dia',
+        fill: 'var(--acento)',
+        fillOpacity: (c: Celda) => 0.06 + 0.9 * (c.v / maximo),
+        rx: 3,
+      }),
+      Plot.text(celdas, {
+        x: 'franja',
+        y: 'dia',
+        text: (c: Celda) => n(c.v),
+        fontSize: chico ? 10 : 12,
+        fill: (c: Celda) => (c.v / maximo > 0.5 ? '#fff' : 'var(--tinta)'),
+      }),
+      Plot.tip(
+        celdas,
+        Plot.pointer({
+          x: 'franja',
+          y: 'dia',
+          title: (c: Celda) => `${c.dia[0].toUpperCase()}${c.dia.slice(1)}, ${c.franja}: ${n(c.v)} víctimas`,
+        }),
+      ),
+    ],
+  })
+}

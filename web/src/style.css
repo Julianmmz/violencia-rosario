@@ -440,6 +440,53 @@ h1 {
   }
 }
 
+.seccion.horarios {
+  max-width: 860px;
+}
+
+.horarios .texto,
+.horarios .nota {
+  max-width: 760px;
+}
+
+.leyenda-series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 8px 0 0;
+  color: var(--tenue);
+  font-size: 13px;
+}
+
+.muestra {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.muestra.contexto {
+  background: var(--contexto);
+}
+
+.muestra.acento {
+  background: var(--acento);
+}
+
+.serie {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+#grafico-franjas,
+#grafico-calor {
+  margin-top: 8px;
+}
+
 .grafico-mensual {
   height: 280px;
   margin-top: 16px;

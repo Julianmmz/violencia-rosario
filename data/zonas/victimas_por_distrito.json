@@ -1,0 +1,107 @@
+{
+  "alcance": "ciudad de Rosario",
+  "distritos": [
+    "Sur",
+    "Oeste",
+    "Sudoeste",
+    "Centro",
+    "Noroeste",
+    "Norte"
+  ],
+  "victimas": {
+    "2017": {
+      "Sur": 34,
+      "Oeste": 26,
+      "Sudoeste": 22,
+      "Centro": 8,
+      "Noroeste": 25,
+      "Norte": 10,
+      "sin_ubicar": 2
+    },
+    "2018": {
+      "Sur": 31,
+      "Oeste": 36,
+      "Sudoeste": 35,
+      "Centro": 10,
+      "Noroeste": 27,
+      "Norte": 22,
+      "sin_ubicar": 6
+    },
+    "2019": {
+      "Sur": 25,
+      "Oeste": 31,
+      "Sudoeste": 26,
+      "Centro": 12,
+      "Noroeste": 26,
+      "Norte": 15,
+      "sin_ubicar": 4
+    },
+    "2020": {
+      "Sur": 26,
+      "Oeste": 57,
+      "Sudoeste": 34,
+      "Centro": 13,
+      "Noroeste": 30,
+      "Norte": 8,
+      "sin_ubicar": 2
+    },
+    "2021": {
+      "Sur": 35,
+      "Oeste": 62,
+      "Sudoeste": 31,
+      "Centro": 7,
+      "Noroeste": 56,
+      "Norte": 16,
+      "sin_ubicar": 0
+    },
+    "2022": {
+      "Sur": 47,
+      "Oeste": 54,
+      "Sudoeste": 39,
+      "Centro": 9,
+      "Noroeste": 69,
+      "Norte": 27,
+      "sin_ubicar": 4
+    },
+    "2023": {
+      "Sur": 34,
+      "Oeste": 61,
+      "Sudoeste": 26,
+      "Centro": 14,
+      "Noroeste": 61,
+      "Norte": 26,
+      "sin_ubicar": 2
+    },
+    "2024": {
+      "Sur": 13,
+      "Oeste": 21,
+      "Sudoeste": 17,
+      "Centro": 6,
+      "Noroeste": 10,
+      "Norte": 12,
+      "sin_ubicar": 0
+    },
+    "2025": {
+      "Sur": 15,
+      "Oeste": 27,
+      "Sudoeste": 13,
+      "Centro": 7,
+      "Noroeste": 19,
+      "Norte": 8,
+      "sin_ubicar": 1
+    }
+  },
+  "fuente": {
+    "victimas": {
+      "nombre": "SNIC, Sistema de Alerta Temprana de Homicidios Dolosos (SAT-HD)",
+      "url": "https://cloud-snic.minseg.gob.ar/Bases/SAT/HD/SAT-HD-BU.csv",
+      "sha256": "11ab6bbb8929c0f3a1268c04204ed3a6321fb546d8e1efc6fe86b9113266d6d8",
+      "licencia": "CC BY 4.0"
+    },
+    "limites": {
+      "nombre": "Municipalidad de Rosario, infomapa (capa distritos_descentralizados)",
+      "url": "https://infomapa.rosario.gov.ar/wms/divisionesAdministrativas",
+      "bajado": "2026-12-17"
+    }
+  }
+}

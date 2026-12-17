@@ -8,6 +8,7 @@
 import * as Plot from '@observablehq/plot'
 import type { Banda, Paso } from './relato'
 import { mesLargo, nombreMes, porcentaje, variacion, type Anual, type Mes } from './serie'
+import { puntoEtiqueta, type FilaDistrito, type Limites } from './zonas'
 
 const ESTILO = {
   background: 'transparent',
@@ -224,6 +225,133 @@ export function graficoMensual(meses: Mes[], ancho: number, alto: number): SVGSV
           x: clave,
           y: 'victimas',
           title: (m: Mes) => `${mesLargo(m.anio, m.mes)}: ${n(m.victimas)} víctimas`,
+        }),
+      ),
+    ],
+  })
+}
+
+/**
+ * Mapa de distritos de un año: más intenso, más víctimas. Los dos mapas que se comparan usan el
+ * mismo máximo, así un tono significa lo mismo en los dos. Cada distrito lleva su número.
+ */
+export function mapaDistritos(
+  geo: Limites,
+  valores: Record<string, number>,
+  maximo: number,
+  ancho: number,
+  titulo: string,
+): SVGSVGElement | HTMLElement {
+  const datos = geo.features.map((f) => {
+    const [x, y] = puntoEtiqueta(f.geometry.coordinates[0])
+    return { f, nombre: f.properties.nombre, valor: valores[f.properties.nombre] ?? 0, x, y }
+  })
+  const opacidad = (v: number) => 0.08 + 0.82 * (v / maximo)
+  const chico = ancho < 280
+  return Plot.plot({
+    width: ancho,
+    height: Math.round(ancho * 1.05),
+    margin: 4,
+    style: ESTILO,
+    ariaLabel: titulo,
+    projection: { type: 'reflect-y', domain: geo }, // y = latitud: el norte arriba
+    marks: [
+      Plot.geo(datos, {
+        geometry: (d: (typeof datos)[number]) => d.f,
+        fill: 'var(--acento)',
+        fillOpacity: (d: (typeof datos)[number]) => opacidad(d.valor),
+        stroke: 'var(--fondo)',
+        strokeWidth: 1.5,
+      }),
+      Plot.text(datos, {
+        x: 'x',
+        y: 'y',
+        text: (d: (typeof datos)[number]) => (chico ? n(d.valor) : `${d.nombre}\n${n(d.valor)}`),
+        lineHeight: 1.15,
+        fontSize: chico ? 13 : 12,
+        fontWeight: 600,
+        fill: (d: (typeof datos)[number]) => (opacidad(d.valor) > 0.5 ? '#fff' : 'var(--tinta)'),
+      }),
+      Plot.tip(
+        datos,
+        Plot.pointer({
+          x: 'x',
+          y: 'y',
+          title: (d: (typeof datos)[number]) => `Distrito ${d.nombre}: ${n(d.valor)} víctimas`,
+        }),
+      ),
+    ],
+  })
+}
+
+/** Cada distrito, del año de antes (gris) al de ahora (acento), con el cambio en %. */
+export function pesasDistritos(
+  filas: FilaDistrito[],
+  antes: number,
+  ahora: number,
+  ancho: number,
+): SVGSVGElement | HTMLElement {
+  return Plot.plot({
+    width: ancho,
+    height: 40 + filas.length * 38,
+    marginLeft: 82,
+    marginRight: 56,
+    marginTop: 28,
+    style: ESTILO,
+    ariaLabel: `Víctimas por distrito en ${antes} y en ${ahora}.`,
+    x: {
+      label: null,
+      grid: true,
+      ticks: 4,
+      tickSize: 0,
+      axis: 'top',
+      // Lugar a la derecha para la etiqueta del punto más alto.
+      domain: [0, Math.max(...filas.map((f) => Math.max(f.antes, f.ahora))) * 1.15],
+    },
+    y: { label: null, tickSize: 0, domain: filas.map((f) => f.distrito), padding: 0.4 },
+    marks: [
+      Plot.link(filas, {
+        x1: 'antes',
+        x2: 'ahora',
+        y: 'distrito',
+        stroke: 'var(--contexto)',
+        strokeWidth: 3,
+      }),
+      Plot.dot(filas, { x: 'antes', y: 'distrito', r: 6, fill: 'var(--contexto)' }),
+      Plot.dot(filas, { x: 'ahora', y: 'distrito', r: 6, fill: 'var(--acento)' }),
+      Plot.text(filas, {
+        x: 'antes',
+        y: 'distrito',
+        text: (f: FilaDistrito) => n(f.antes),
+        dx: 10,
+        textAnchor: 'start',
+        fill: 'var(--tenue)',
+      }),
+      Plot.text(filas, {
+        x: 'ahora',
+        y: 'distrito',
+        text: (f: FilaDistrito) => n(f.ahora),
+        dx: -10,
+        textAnchor: 'end',
+        fill: 'var(--acento)',
+        fontWeight: 700,
+      }),
+      Plot.text(filas, {
+        frameAnchor: 'right',
+        y: 'distrito',
+        text: (f: FilaDistrito) => porcentaje(f.variacion),
+        dx: 52,
+        textAnchor: 'end',
+        fill: 'var(--tinta)',
+        fontWeight: 600,
+      }),
+      Plot.tip(
+        filas,
+        Plot.pointerY({
+          x: 'ahora',
+          y: 'distrito',
+          title: (f: FilaDistrito) =>
+            `Distrito ${f.distrito}: ${n(f.antes)} en ${antes}, ${n(f.ahora)} en ${ahora} (${porcentaje(f.variacion)})`,
         }),
       ),
     ],

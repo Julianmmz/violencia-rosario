@@ -55,6 +55,14 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   datos** y verificando las afirmaciones ("subió todos los años", "el máximo") antes de
   escribirlas; no atribuye causas. Después: mes a mes, tablas y método. Lee los datos de
   raw.githubusercontent.com; en desarrollo, `../data`. Se publica con `pages.yml`.
+- `src/violencia_rosario/zonas.py` + `scripts/zonas_rosario.py`: víctimas por distrito de la
+  ciudad. Límites: WMS de infomapa (Municipalidad), que solo da SVG; `limites_desde_svg()` lo
+  pasa a GeoJSON y nombra cada polígono con su etiqueta (falla si no cierra). datos.rosario y
+  datosabiertos.rosario cortan la conexión desde la nube. Cada víctima del SNIC (ciudad,
+  localidad 270) va al distrito que contiene el centro de su radio censal. Se publican solo
+  conteos (`data/zonas/`). Correr el script cuando el SNIC publique un año nuevo. En la web,
+  sección "Por distrito": el año con más víctimas contra el último, dos mapas con la misma
+  escala y un gráfico de antes → ahora; los textos se calculan (`web/src/zonas.ts`).
 - Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
   entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
   `almacen.publicar()`.

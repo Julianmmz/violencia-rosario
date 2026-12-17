@@ -1,8 +1,8 @@
 import '@fontsource-variable/source-serif-4'
 import './style.css'
 import scrollama from 'scrollama'
-import { cargarMensual, cargarResumen } from './datos'
-import { graficoAnual, graficoMensual, puntos } from './graficos'
+import { cargarMensual, cargarResumen, cargarZonas } from './datos'
+import { graficoAnual, graficoMensual, mapaDistritos, pesasDistritos, puntos } from './graficos'
 import { bandaInicial, pasos, type Paso } from './relato'
 import {
   comparar,
@@ -17,6 +17,7 @@ import {
   type Resumen,
 } from './serie'
 import { currentTheme, initTheme } from './theme'
+import { compararDistritos, proyectar, textoDistritos } from './zonas'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const n = (v: number) => v.toLocaleString('es-AR')
@@ -88,6 +89,60 @@ function comparacion(r: Resumen, anual: Anual[]) {
         puntos(cant, columnas, ancho, clase, `${n(cant)} puntos, uno por víctima de ${per} de ${anio}.`),
       )
     }
+  }
+  dibujar()
+  return dibujar
+}
+
+/** Mapas por distrito (SNIC). Si no cargan, la sección se oculta: el resto de la página sigue. */
+async function distritos(): Promise<() => void> {
+  const seccion = document.querySelector<HTMLElement>('.distritos')!
+  let conteos, limites
+  try {
+    ;[conteos, limites] = await cargarZonas()
+  } catch {
+    seccion.hidden = true
+    return () => {}
+  }
+  const c = compararDistritos(conteos)
+  const geo = proyectar(limites)
+  texto('distritos-nota', textoDistritos(c))
+  texto('mapa-antes-titulo', `${c.antes}`)
+  texto('mapa-ahora-titulo', `${c.ahora}`)
+  texto('pesas-titulo', `Víctimas por distrito, ${c.antes} y ${c.ahora}`)
+  const maximo = Math.max(...c.filas.map((f) => Math.max(f.antes, f.ahora)))
+  const anios = Object.keys(conteos.victimas).sort()
+  const cabecera = document.createElement('tr')
+  for (const t of ['Distrito', ...anios]) {
+    const th = document.createElement('th')
+    th.scope = 'col'
+    th.textContent = t
+    cabecera.append(th)
+  }
+  $('tabla-distritos-cabecera').replaceChildren(cabecera)
+  filas('tabla-distritos', [
+    ...conteos.distritos.map((d) => [d, ...anios.map((a) => n(conteos.victimas[a][d]))]),
+    ['Sin ubicar', ...anios.map((a) => n(conteos.victimas[a].sin_ubicar ?? 0))],
+  ])
+  const dibujar = () => {
+    for (const [id, anio] of [
+      ['mapa-antes', c.antes],
+      ['mapa-ahora', c.ahora],
+    ] as const) {
+      const cont = $(id)
+      const valores = conteos.victimas[String(anio)]
+      cont.replaceChildren(
+        mapaDistritos(
+          geo,
+          valores,
+          maximo,
+          Math.max(cont.clientWidth, 150),
+          `Víctimas por distrito en ${anio}.`,
+        ),
+      )
+    }
+    const p = $('pesas')
+    p.replaceChildren(pesasDistritos(c.filas, c.antes, c.ahora, Math.max(p.clientWidth, 280)))
   }
   dibujar()
   return dibujar
@@ -186,6 +241,7 @@ async function iniciar() {
 
   dibujarAnual()
   if (meses.length) dibujarMensual()
+  const dibujarDistritos = await distritos()
 
   const scroller = scrollama()
   scroller
@@ -207,6 +263,7 @@ async function iniciar() {
       dibujarPuntos()
       dibujarAnual()
       if (meses.length) dibujarMensual()
+      dibujarDistritos()
     }, 150)
   })
 }

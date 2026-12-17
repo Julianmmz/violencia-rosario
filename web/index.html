@@ -79,6 +79,40 @@
         </details>
       </section>
 
+      <section class="seccion distritos" aria-labelledby="titulo-distritos">
+        <h2 id="titulo-distritos">Por distrito de la ciudad</h2>
+        <p class="texto" id="distritos-nota">&nbsp;</p>
+        <div class="mapas">
+          <figure>
+            <figcaption id="mapa-antes-titulo">&nbsp;</figcaption>
+            <div id="mapa-antes" class="mapa"></div>
+          </figure>
+          <figure>
+            <figcaption id="mapa-ahora-titulo">&nbsp;</figcaption>
+            <div id="mapa-ahora" class="mapa"></div>
+          </figure>
+        </div>
+        <p class="leyenda-mapa">
+          <span class="escala" aria-hidden="true"></span> Más intenso, más víctimas. Los dos mapas usan la
+          misma escala.
+        </p>
+        <h3 class="subtitulo" id="pesas-titulo">&nbsp;</h3>
+        <div id="pesas" class="grafico"></div>
+        <p class="nota" id="distritos-fuente">
+          Datos del Sistema Nacional de Información Criminal: años completos y solo la ciudad (sin Villa
+          Gobernador Gálvez ni el resto del departamento), por eso no coinciden con los de arriba. Cada
+          víctima se cuenta en el distrito donde ocurrió el hecho; el sitio publica solo los totales por
+          distrito.
+        </p>
+        <details class="tabla">
+          <summary>Todos los años por distrito</summary>
+          <table>
+            <thead id="tabla-distritos-cabecera"></thead>
+            <tbody id="tabla-distritos"></tbody>
+          </table>
+        </details>
+      </section>
+
       <section class="seccion" aria-labelledby="titulo-mensual">
         <h2 id="titulo-mensual">Mes a mes</h2>
         <p class="texto" id="mensual-nota">&nbsp;</p>
@@ -121,6 +155,13 @@
         <p>
           El Observatorio corrige sus datos con atraso: un mes puede cambiar en una o dos víctimas de una
           infografía a la siguiente. Acá vale siempre la más nueva, y los últimos meses pueden cambiar.
+        </p>
+        <p>
+          El mapa por distrito sale del SNIC, que ubica cada hecho en un radio censal. Cada víctima se asigna
+          al distrito municipal que contiene ese radio, con los límites del
+          <a href="https://infomapa.rosario.gov.ar/emapa/mapa.htm">mapa oficial de la Municipalidad</a>. Se
+          publica solo la cantidad por distrito y año: ni puntos ni radios. Son cantidades, no tasas: los
+          distritos no tienen la misma población.
         </p>
         <p>
           El departamento Rosario incluye la ciudad y localidades cercanas, como Villa Gobernador Gálvez,

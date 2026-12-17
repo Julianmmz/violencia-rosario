@@ -37,7 +37,8 @@ Descartadas: `snic-departamentos-mes-sexo.csv` (el enlace del catálogo da 404 e
 3. **Página** (mismo stack que Mi Bici y Río Rosario):
    - Evolución mes a mes y año a año.
    - Comparación con el resto de la provincia y otras ciudades.
-   - Por zona, solo si la fuente lo publica así.
+   - Por distrito de la ciudad (hecho: `zonas.py`), contando las víctimas del SNIC en los
+     seis distritos municipales. Nada más chico que un distrito.
    - Cómo se armó cada número, con enlace al informe original.
 
 ## Reglas
@@ -45,8 +46,11 @@ Descartadas: `snic-departamentos-mes-sexo.csv` (el enlace del catálogo da 404 e
 - **Nada de datos de víctimas:** ni nombres, ni edades sueltas, ni direcciones. Solo cifras
   agregadas, como las publica la fuente.
 - **Zonas agregadas, nunca puntos.** El SNIC trae radio censal y coordenadas y la
-  infografía un mapa de puntos: no se republican. Cada cifra con su contexto (población,
-  comparación).
+  infografía un mapa de puntos: no se republican. Las coordenadas del SNIC se usan solo para
+  asignar cada víctima a uno de los seis distritos municipales (límites de infomapa, la
+  Municipalidad) y se publica la cantidad por distrito y año. Nada más chico que un distrito.
+  Cada cifra con su contexto (comparación contra el mismo distrito otro año; no hay tasas
+  porque no hay población por distrito de una fuente verificada).
 - **Sin reportes de usuarios.** Solo fuentes oficiales, siempre citadas.
 - Si dos fuentes no coinciden, se muestran las dos y se explica la diferencia.
 

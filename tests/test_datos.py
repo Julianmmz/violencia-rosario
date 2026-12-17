@@ -26,3 +26,18 @@ def test_la_serie_publicada_sale_de_las_lecturas():
 def test_el_resumen_publicado_sale_de_las_lecturas():
     publicado = json.loads(almacen.RESUMEN.read_text(encoding="utf-8"))
     assert publicado == almacen.resumen(almacen.cargar_dicts())
+
+
+def test_victimas_por_distrito_coherentes_con_los_limites():
+    from violencia_rosario import zonas
+
+    conteos = json.loads(zonas.CONTEOS.read_text(encoding="utf-8"))
+    limites = json.loads(zonas.LIMITES.read_text(encoding="utf-8"))
+    nombres = [f["properties"]["nombre"] for f in limites["features"]]
+    assert sorted(conteos["distritos"]) == sorted(nombres)
+    assert len(nombres) == 6
+    for anio, fila in conteos["victimas"].items():
+        assert set(fila) == {*nombres, zonas.SIN_UBICAR}, anio
+        assert all(v >= 0 for v in fila.values())
+        # Casi todas las víctimas tienen distrito: si no, cambió algo en la fuente.
+        assert fila[zonas.SIN_UBICAR] <= 0.05 * sum(fila.values()), anio

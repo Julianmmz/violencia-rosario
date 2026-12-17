@@ -367,6 +367,79 @@ h1 {
   line-height: 1.55;
 }
 
+.seccion.distritos {
+  max-width: 1040px;
+}
+
+.distritos .texto {
+  max-width: 760px;
+}
+
+.mapas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.mapas figure {
+  margin: 0;
+}
+
+.mapas figcaption {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.mapa {
+  max-width: 420px;
+  margin-top: 6px;
+}
+
+.leyenda-mapa,
+.nota {
+  margin: 10px 0 0;
+  color: var(--tenue);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.distritos .nota {
+  max-width: 760px;
+}
+
+.escala {
+  display: inline-block;
+  width: 72px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: baseline;
+  border-radius: 2px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--acento) 8%, var(--fondo)), var(--acento));
+}
+
+.subtitulo {
+  margin: 28px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#pesas {
+  max-width: 760px;
+  margin-top: 4px;
+}
+
+@media (max-width: 599px) {
+  .mapas {
+    gap: 12px;
+  }
+
+  .mapas figcaption {
+    font-size: 16px;
+  }
+}
+
 .grafico-mensual {
   height: 280px;
   margin-top: 16px;

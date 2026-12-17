@@ -45,8 +45,8 @@ describe('textos', () => {
 
   it('porcentajes con signo menos tipográfico', () => {
     expect(variacion(104, 87)).toBe(-16)
-    expect(porcentaje(-16)).toBe('−16 %')
-    expect(porcentaje(5)).toBe('+5 %')
+    expect(porcentaje(-16)).toBe('−16\u00a0%')
+    expect(porcentaje(5)).toBe('+5\u00a0%')
     expect(porcentaje(0)).toBe('igual')
   })
 })

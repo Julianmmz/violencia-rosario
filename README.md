@@ -12,10 +12,11 @@ series que se pueden comparar y descargar.
 
 ## Qué muestra
 
-- Las víctimas de homicidio en el departamento Rosario en lo que va del año, comparadas con el
-  mismo período de cada año desde 2014.
-- La serie mes a mes desde febrero de 2024.
-- De dónde sale cada número y cómo se controla.
+Un relato que se recorre bajando: el gráfico de cada año desde 2014 queda fijo y va marcando
+la suba hasta 2022, la caída de 2024 y dónde está el año actual. Los textos se calculan con
+los datos, así que se actualizan solos. Después, la serie mes a mes, las tablas y de dónde
+sale cada número. Hecho con [Observable Plot](https://github.com/observablehq/plot) y
+[Scrollama](https://github.com/russellsamora/scrollama).
 
 ## Datos
 

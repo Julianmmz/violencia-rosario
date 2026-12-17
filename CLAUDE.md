@@ -44,12 +44,16 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   guardar una lectura nueva.
 - **Ojo:** enero–noviembre de 2026 (87) empata con 2024 (87). Los textos de la página se
   calculan (`describirPosicion` en `web/src/serie.ts`): no escribir "la más baja" a mano.
-- Web (`web/`): mismo stack que Río Rosario (Vite + TypeScript sin framework, vitest,
-  prettier; `theme.ts` copiado tal cual; CSS recortado del de Río Rosario). Una página: cifra
-  del año, 4 comparaciones, columnas por año (enero–mes) y por mes, tablas y método. Gráfico
-  propio en `barras.ts` (columnas de 48 px como máximo, etiqueta solo en el pico y el último,
-  tooltip con mouse, toque y teclado). Lee los datos de raw.githubusercontent.com; en
-  desarrollo, `../data`. Se publica con `pages.yml` (GitHub Pages, fuente: GitHub Actions).
+- Web (`web/`): Vite + TypeScript sin framework, vitest, prettier (como los proyectos
+  hermanos), pero con **identidad propia** para no parecerse a Río Rosario: fondo papel,
+  títulos con Source Serif 4 (`@fontsource-variable`, OFL) y un acento naranja quemado contra
+  un gris de contexto (colores validados con el script de la skill de dataviz; ver la cabecera
+  de `style.css`). Formato **relato** con Scrollama (MIT): el gráfico anual queda fijo y cada
+  paso resalta y anota años. Gráficos con Observable Plot (ISC), colores como variables CSS
+  (el tema cambia sin redibujar). `relato.ts` arma los pasos **calculando los textos con los
+  datos** y verificando las afirmaciones ("subió todos los años", "el máximo") antes de
+  escribirlas; no atribuye causas. Después: mes a mes, tablas y método. Lee los datos de
+  raw.githubusercontent.com; en desarrollo, `../data`. Se publica con `pages.yml`.
 - Pendiente: lector automático para las infografías nuevas (decisión de modelo abierta). Hasta
   entonces, una infografía nueva se lee a mano, se guarda con `almacen.guardar()` y se corre
   `almacen.publicar()`.

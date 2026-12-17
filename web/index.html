@@ -6,9 +6,9 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta
       name="description"
-      content="Homicidios en el departamento Rosario desde 2014, con los datos oficiales del Observatorio de Seguridad Pública de Santa Fe."
+      content="Cómo cayeron los homicidios en el departamento Rosario: los datos oficiales del Observatorio de Seguridad Pública de Santa Fe desde 2014."
     />
-    <title>Violencia en Rosario · Homicidios</title>
+    <title>Cómo cayeron los homicidios en Rosario</title>
     <meta name="color-scheme" content="light dark" />
     <script>
       // Tema antes del primer pintado, para que no haya un destello claro (la lógica completa está en theme.ts).
@@ -25,50 +25,29 @@
   </head>
   <body>
     <header class="barra">
-      <div class="marca">
-        <h1>Violencia en Rosario</h1>
-        <p>Homicidios en el departamento Rosario, con datos oficiales</p>
-      </div>
+      <p class="marca">Violencia en Rosario</p>
       <button id="tema" class="tema" aria-label="Cambiar tema"></button>
     </header>
 
     <main>
-      <section class="hoy" aria-labelledby="titulo-hoy">
-        <h2 id="titulo-hoy">Víctimas de homicidio</h2>
-        <p class="cifra" id="cifra">—</p>
-        <p class="fecha" id="fecha">Cargando datos…</p>
-        <p class="contexto" id="contexto">&nbsp;</p>
+      <section class="portada">
+        <p class="volanta">Departamento Rosario · Datos oficiales</p>
+        <h1>Cómo cayeron los homicidios en Rosario</h1>
+        <p class="bajada" id="bajada">Cargando datos…</p>
+        <p class="firma" id="firma">&nbsp;</p>
       </section>
 
-      <section class="datos" aria-label="Comparaciones">
-        <div class="dato">
-          <h3 id="anterior-titulo">Contra el año pasado</h3>
-          <p class="valor" id="anterior">—</p>
-          <p class="detalle" id="anterior-detalle">&nbsp;</p>
-        </div>
-        <div class="dato">
-          <h3 id="pico-titulo">Contra el peor año</h3>
-          <p class="valor" id="pico">—</p>
-          <p class="detalle" id="pico-detalle">&nbsp;</p>
-        </div>
-        <div class="dato">
-          <h3 id="mes-titulo">Último mes</h3>
-          <p class="valor" id="mes">—</p>
-          <p class="detalle" id="mes-detalle">&nbsp;</p>
-        </div>
-        <div class="dato">
-          <h3 id="promedio-titulo">Promedio por mes</h3>
-          <p class="valor" id="promedio">—</p>
-          <p class="detalle" id="promedio-detalle">&nbsp;</p>
-        </div>
+      <section class="scrolly" aria-labelledby="titulo-anual">
+        <figure class="figura">
+          <figcaption id="titulo-anual">Víctimas de homicidio de cada año</figcaption>
+          <div id="grafico-anual" class="grafico"></div>
+        </figure>
+        <div class="pasos" id="pasos"></div>
       </section>
 
-      <section class="tarjeta" aria-labelledby="titulo-anual">
-        <h2 id="titulo-anual">Cada año desde 2014, en el mismo período</h2>
-        <p class="nota" id="anual-nota">&nbsp;</p>
-        <div id="grafico-anual" class="grafico"></div>
+      <section class="seccion">
         <details class="tabla">
-          <summary>Ver en una tabla</summary>
+          <summary>Todos los años en una tabla</summary>
           <table>
             <thead>
               <tr>
@@ -82,10 +61,10 @@
         </details>
       </section>
 
-      <section class="tarjeta" aria-labelledby="titulo-mensual">
+      <section class="seccion" aria-labelledby="titulo-mensual">
         <h2 id="titulo-mensual">Mes a mes</h2>
-        <p class="nota" id="mensual-nota">&nbsp;</p>
-        <div id="grafico-mensual" class="grafico"></div>
+        <p class="texto" id="mensual-nota">&nbsp;</p>
+        <div id="grafico-mensual" class="grafico grafico-mensual"></div>
         <details class="tabla">
           <summary>Ver en una tabla</summary>
           <table>
@@ -101,7 +80,7 @@
         </details>
       </section>
 
-      <section class="tarjeta metodo" aria-labelledby="titulo-metodo">
+      <section class="seccion metodo" aria-labelledby="titulo-metodo">
         <h2 id="titulo-metodo">De dónde salen los números</h2>
         <p>
           Del <strong>Observatorio de Seguridad Pública de Santa Fe</strong>, que cada mes publica una
@@ -127,8 +106,8 @@
         </p>
         <p>
           El departamento Rosario incluye la ciudad y localidades cercanas, como Villa Gobernador Gálvez,
-          Granadero Baigorria y Pérez. Este sitio no publica ubicaciones ni datos de las víctimas: solo
-          totales.
+          Granadero Baigorria y Pérez. Este sitio describe los números: no atribuye causas, y no publica
+          ubicaciones ni datos de las víctimas, solo totales.
         </p>
       </section>
     </main>

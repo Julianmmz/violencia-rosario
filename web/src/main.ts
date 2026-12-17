@@ -1,12 +1,13 @@
+import '@fontsource-variable/source-serif-4'
 import './style.css'
-import { dibujarBarras, type Barra } from './barras'
+import scrollama from 'scrollama'
 import { cargarMensual, cargarResumen } from './datos'
+import { graficoAnual, graficoMensual } from './graficos'
+import { pasos, type Paso } from './relato'
 import {
   comparar,
-  describirPosicion,
   mesCorto,
   mesLargo,
-  nombreMes,
   periodo,
   porcentaje,
   serieAnual,
@@ -18,13 +19,10 @@ import {
 import { currentTheme, initTheme } from './theme'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+const n = (v: number) => v.toLocaleString('es-AR')
 
 function texto(id: string, valor: string) {
   $(id).textContent = valor
-}
-
-function victimas(n: number): string {
-  return `${n.toLocaleString('es-AR')} ${n === 1 ? 'víctima' : 'víctimas'}`
 }
 
 function botonTema() {
@@ -49,86 +47,43 @@ function filas(cuerpo: string, datos: string[][]) {
   )
 }
 
-function cabecera(r: Resumen, anual: Anual[]) {
+function portada(r: Resumen, anual: Anual[]) {
   const c = comparar(anual)
   const per = periodo(r.hasta_mes)
-  texto('titulo-hoy', `Víctimas de homicidio, ${per} de ${r.anio}`)
-  texto('cifra', r.acumulado.toLocaleString('es-AR'))
-  texto('fecha', `Departamento Rosario · Infografía del Observatorio de ${mesLargo(r.anio, r.hasta_mes)}`)
-  texto('contexto', describirPosicion(c))
-
-  if (c.anterior) {
-    texto('anterior-titulo', `Contra ${c.anterior.anio}`)
-    texto('anterior', porcentaje(variacion(c.anterior.victimas, c.actual.victimas)))
-    texto('anterior-detalle', `${victimas(c.anterior.victimas)} de ${per} de ${c.anterior.anio}`)
-  }
-  texto('pico-titulo', `Contra el peor año (${c.pico.anio})`)
-  texto('pico', porcentaje(variacion(c.pico.victimas, c.actual.victimas)))
-  texto('pico-detalle', `${victimas(c.pico.victimas)} de ${per} de ${c.pico.anio}`)
-  texto(
-    'mes-titulo',
-    `${nombreMes(r.hasta_mes)[0].toUpperCase()}${nombreMes(r.hasta_mes).slice(1)} de ${r.anio}`,
+  const bajada = $('bajada')
+  bajada.replaceChildren(
+    `De ${per} de ${r.anio} hubo `,
+    Object.assign(document.createElement('strong'), {
+      textContent: `${n(r.acumulado)} víctimas de homicidio`,
+    }),
+    ` en el departamento Rosario. En el mismo período de ${c.pico.anio} habían sido ${n(c.pico.victimas)}: ${porcentaje(variacion(c.pico.victimas, r.acumulado))}.`,
   )
-  texto('mes', victimas(r.total_mes))
-  texto('mes-detalle', 'El último mes publicado')
-  const promedio = r.acumulado / r.hasta_mes
-  texto('promedio-titulo', `Promedio por mes en ${r.anio}`)
-  texto('promedio', promedio.toLocaleString('es-AR', { maximumFractionDigits: 1 }))
   texto(
-    'promedio-detalle',
-    c.anterior
-      ? `En ${c.anterior.anio}: ${(c.anterior.victimas / r.hasta_mes).toLocaleString('es-AR', { maximumFractionDigits: 1 })}`
-      : '\u00a0',
+    'firma',
+    `Datos del Observatorio de Seguridad Pública de Santa Fe, actualizados a ${mesLargo(r.anio, r.hasta_mes)}.`,
   )
+  texto('titulo-anual', `Víctimas de homicidio de ${per} de cada año`)
   $<HTMLAnchorElement>('fuente-pdf').href = r.fuente.pdf
 }
 
-function barrasAnuales(r: Resumen, anual: Anual[]): Barra[] {
-  const c = comparar(anual)
-  const per = periodo(r.hasta_mes)
-  return anual.map((a, i) => {
-    const detalle: [string, string][] = [['Víctimas', a.victimas.toLocaleString('es-AR')]]
-    if (i > 0)
-      detalle.push([`Contra ${anual[i - 1].anio}`, porcentaje(variacion(anual[i - 1].victimas, a.victimas))])
-    return {
-      valor: a.victimas,
-      eje: String(a.anio),
-      titulo: `${per[0].toUpperCase()}${per.slice(1)} de ${a.anio}`,
-      detalle,
-      etiquetada: a === c.pico || a === c.actual,
-    }
-  })
+function armarPasos(lista: Paso[]) {
+  $('pasos').replaceChildren(
+    ...lista.map((p, i) => {
+      const div = document.createElement('div')
+      div.className = 'paso'
+      div.dataset.indice = String(i)
+      const parrafo = document.createElement('p')
+      parrafo.textContent = p.texto
+      div.append(parrafo)
+      return div
+    }),
+  )
 }
 
-function barrasMensuales(meses: Mes[]): Barra[] {
-  const ultimo = meses.length - 1
-  return meses.map((m, i) => ({
-    valor: m.victimas,
-    eje: m.mes === 1 ? String(m.anio) : nombreMes(m.mes).slice(0, 3),
-    titulo: `${nombreMes(m.mes)[0].toUpperCase()}${mesLargo(m.anio, m.mes).slice(1)}`,
-    detalle: [
-      ['Víctimas', m.victimas.toLocaleString('es-AR')],
-      ['Infografía', mesCorto(Number(m.infografia.slice(0, 4)), Number(m.infografia.slice(5)))],
-    ],
-    etiquetada: i === ultimo,
-  }))
-}
-
-function dibujar(r: Resumen, anual: Anual[], meses: Mes[]) {
-  const alto = window.innerWidth < 600 ? 240 : 300
-  const c = comparar(anual)
-  dibujarBarras($('grafico-anual'), barrasAnuales(r, anual), alto, {
-    aria: `Víctimas de homicidio de ${periodo(r.hasta_mes)} de cada año entre ${anual[0].anio} y ${r.anio}. Máximo: ${c.pico.victimas} en ${c.pico.anio}. ${r.anio}: ${r.acumulado}.`,
-  })
-  if (meses.length) {
-    const ultimo = meses[meses.length - 1]
-    dibujarBarras($('grafico-mensual'), barrasMensuales(meses), alto, {
-      aria: `Víctimas de homicidio por mes, de ${mesLargo(meses[0].anio, meses[0].mes)} a ${mesLargo(ultimo.anio, ultimo.mes)}.`,
-      divisores: [1, 3, 6, 12],
-      // Las etiquetas caen en los meses múltiplos del paso contando desde enero.
-      desplazarEtiquetas: meses[0].mes - 1,
-    })
-  }
+function tamanio(contenedor: HTMLElement): [number, number] {
+  const ancho = Math.max(contenedor.clientWidth, 280)
+  const alto = Math.max(Math.min(contenedor.clientHeight || 360, 440), 220)
+  return [ancho, alto]
 }
 
 async function iniciar() {
@@ -136,56 +91,96 @@ async function iniciar() {
   botonTema()
   $('tema').addEventListener('click', () => tema.toggle())
 
+  let r: Resumen
+  let meses: Mes[]
   try {
-    const [r, meses] = await Promise.all([cargarResumen(), cargarMensual()])
-    const anual = serieAnual(r)
-    cabecera(r, anual)
-    texto(
-      'anual-nota',
-      `Víctimas de ${periodo(r.hasta_mes)} de cada año, para comparar períodos iguales. Según la infografía de ${mesLargo(r.anio, r.hasta_mes)}.`,
-    )
-    if (meses.length) {
-      const p = meses[0]
-      const u = meses[meses.length - 1]
-      texto(
-        'mensual-nota',
-        `De ${mesLargo(p.anio, p.mes)} a ${mesLargo(u.anio, u.mes)}. Cada infografía trae los últimos 13 meses; los anteriores a 2024 no están publicados mes a mes.`,
-      )
-    }
-    filas(
-      'tabla-anual',
-      anual
-        .map((a, i) => [
-          String(a.anio),
-          a.victimas.toLocaleString('es-AR'),
-          i > 0 ? porcentaje(variacion(anual[i - 1].victimas, a.victimas)) : '—',
-        ])
-        .reverse(),
-    )
-    filas(
-      'tabla-mensual',
-      meses
-        .map((m) => [
-          mesLargo(m.anio, m.mes),
-          m.victimas.toLocaleString('es-AR'),
-          mesCorto(Number(m.infografia.slice(0, 4)), Number(m.infografia.slice(5))),
-        ])
-        .reverse(),
-    )
-    dibujar(r, anual, meses)
-    let espera = 0
-    let anchoPrevio = window.innerWidth
-    window.addEventListener('resize', () => {
-      if (window.innerWidth === anchoPrevio) return // el celular cambia el alto al hacer scroll
-      anchoPrevio = window.innerWidth
-      clearTimeout(espera)
-      espera = window.setTimeout(() => dibujar(r, anual, meses), 150)
-    })
+    ;[r, meses] = await Promise.all([cargarResumen(), cargarMensual()])
   } catch (e) {
-    texto('fecha', '')
-    texto('contexto', `No se pudieron cargar los datos (${(e as Error).message}).`)
-    $('contexto').classList.add('error')
+    texto('bajada', `No se pudieron cargar los datos (${(e as Error).message}).`)
+    $('bajada').classList.add('error')
+    return
   }
+  const anual = serieAnual(r)
+  const relato = pasos(anual, r.hasta_mes)
+  portada(r, anual)
+  armarPasos(relato)
+
+  let pasoActual = -1
+  const dibujarAnual = () => {
+    const cont = $('grafico-anual')
+    const [ancho, alto] = tamanio(cont)
+    const p = relato[pasoActual]
+    cont.replaceChildren(
+      graficoAnual(
+        anual,
+        p?.resaltar ?? [],
+        p?.anotar ?? [],
+        ancho,
+        alto,
+        $('titulo-anual').textContent ?? '',
+      ),
+    )
+  }
+  const dibujarMensual = () => {
+    const cont = $('grafico-mensual')
+    cont.replaceChildren(graficoMensual(meses, Math.max(cont.clientWidth, 280), cont.clientHeight || 280))
+  }
+
+  if (meses.length) {
+    const p = meses[0]
+    const u = meses[meses.length - 1]
+    const delAnio = meses.filter((m) => m.anio === u.anio)
+    const maximo = meses.reduce((a, b) => (b.victimas > a.victimas ? b : a))
+    texto(
+      'mensual-nota',
+      `De ${mesLargo(p.anio, p.mes)} a ${mesLargo(u.anio, u.mes)}, en color ${u.anio}. El mes con más víctimas fue ${mesLargo(maximo.anio, maximo.mes)} (${n(maximo.victimas)}); en ${u.anio} el promedio es de ${(delAnio.reduce((s, m) => s + m.victimas, 0) / delAnio.length).toLocaleString('es-AR', { maximumFractionDigits: 1 })} por mes. Las infografías anteriores a 2024 no publican los meses.`,
+    )
+  }
+  filas(
+    'tabla-anual',
+    anual
+      .map((a, i) => [
+        String(a.anio),
+        n(a.victimas),
+        i > 0 ? porcentaje(variacion(anual[i - 1].victimas, a.victimas)) : '—',
+      ])
+      .reverse(),
+  )
+  filas(
+    'tabla-mensual',
+    meses
+      .map((m) => [
+        mesLargo(m.anio, m.mes),
+        n(m.victimas),
+        mesCorto(Number(m.infografia.slice(0, 4)), Number(m.infografia.slice(5))),
+      ])
+      .reverse(),
+  )
+
+  dibujarAnual()
+  if (meses.length) dibujarMensual()
+
+  const scroller = scrollama()
+  scroller
+    .setup({ step: '.paso', offset: window.innerWidth < 800 ? 0.8 : 0.6 })
+    .onStepEnter(({ element, index }) => {
+      document.querySelectorAll('.paso').forEach((el) => el.classList.toggle('activo', el === element))
+      pasoActual = index
+      dibujarAnual()
+    })
+
+  let espera = 0
+  let anchoPrevio = window.innerWidth
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === anchoPrevio) return // el celular cambia el alto al hacer scroll
+    anchoPrevio = window.innerWidth
+    clearTimeout(espera)
+    espera = window.setTimeout(() => {
+      scroller.resize()
+      dibujarAnual()
+      if (meses.length) dibujarMensual()
+    }, 150)
+  })
 }
 
 void iniciar()

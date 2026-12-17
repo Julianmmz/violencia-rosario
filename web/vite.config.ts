@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite'
 
 /** En desarrollo sirve ../data (o VIOLENCIA_DATA_DIR) en /data/, para probar con datos locales. */
 function datosLocales(): Plugin {
-  const raiz = resolve(process.env.VIOLENCIA_DATA_DIR ?? resolve(__dirname, '../data'))
+  const raiz = resolve(process.env.VIOLENCIA_DATA_DIR ?? resolve(import.meta.dirname, '../data'))
   return {
     name: 'datos-locales',
     configureServer(server) {

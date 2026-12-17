@@ -113,7 +113,8 @@ export function variacion(desde: number, hasta: number): number {
 
 export function porcentaje(v: number): string {
   if (v === 0) return 'igual'
-  return `${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('es-AR')} %`
+  // Espacio duro: el número y el % no se separan al cortar la línea.
+  return `${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('es-AR')}\u00a0%`
 }
 
 /** La frase que acompaña a la cifra principal: dice la verdad también cuando hay empate. */

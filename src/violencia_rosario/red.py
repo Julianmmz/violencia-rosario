@@ -32,3 +32,25 @@ def get_json(url: str, timeout: float = 30, intentos: int = 3, espera: float = 5
                 raise
         time.sleep(espera * intento)
     raise AssertionError("inalcanzable")
+
+
+def get_bytes(url: str, timeout: float = 60, intentos: int = 3, espera: float = 5) -> bytes:
+    """Baja un recurso entero. Reintenta ante errores de red o del servidor (5xx)."""
+    pedido = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for intento in range(1, intentos + 1):
+        try:
+            with urllib.request.urlopen(pedido, timeout=timeout) as respuesta:
+                return respuesta.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 or intento == intentos:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if intento == intentos:
+                raise
+        time.sleep(espera * intento)
+    raise AssertionError("inalcanzable")
+
+
+def get_text(url: str, **kwargs: Any) -> str:
+    """Baja una página como texto (UTF-8)."""
+    return get_bytes(url, **kwargs).decode("utf-8", errors="replace")

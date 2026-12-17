@@ -15,3 +15,19 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
 - Nada de datos personales de víctimas; solo cifras agregadas (ver "Reglas" en el diseño).
 - Fuentes verificadas y cruce SNIC–OSP en `docs/diseno.md`. Las infografías del OSP son
   imágenes: hay que leerlas con visión y validar contra sus propios totales.
+
+## Arquitectura actual (v0.1: listado y controles de las infografías)
+
+- `src/violencia_rosario/red.py`: `get_json`, `get_bytes`, `get_text` con User-Agent
+  (`VIOLENCIA_USER_AGENT`) y reintentos ante 5xx o errores de red. Solo biblioteca estándar.
+- `src/violencia_rosario/osp.py`: `listar()` recorre `ejes/homicidios/` (paginado) y devuelve
+  las infografías de Rosario; `url_pdf()` saca el PDF de la página de cada una. Al
+  17/12/2026: 23 infografías, 4 de la **ciudad** (enero–abril 2025) y 19 del
+  **departamento** (mayo 2025–noviembre 2026). Los alcances no se mezclan.
+- `src/violencia_rosario/infografia.py`: `Lectura` (13 meses, acumulado, total del mes,
+  serie enero–mes desde 2014) y `validar()`: meses consecutivos, último mes = total del mes,
+  meses del año = acumulado, serie 2014–año sin huecos y terminada en el acumulado.
+  `diferencias()` compara dos lecturas del mismo alcance: el OSP corrige con atraso, así
+  que una diferencia se informa y gana la más nueva.
+- Pendiente: el lector con visión (PDF a imagen y modelo), guardar las lecturas en
+  `data/` y la página.

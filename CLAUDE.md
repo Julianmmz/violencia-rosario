@@ -82,5 +82,11 @@ ruff, pytest, recolectores con la biblioteca estándar, Vite + TypeScript en `we
   `LecturaRechazada` y no se guarda. El SDK (`anthropic`) está en el grupo `lector` y se
   importa solo al crear el cliente: el resto sigue sin dependencias. `tests/test_lector.py`
   usa un cliente falso. `--pendientes` lista sin API; `--evaluar N` relee N ya cargadas y
-  compara sin guardar. `.github/workflows/infografias.yml` lo corre los lunes y commitea
-  `data/` a main; necesita el secreto `ANTHROPIC_API_KEY` (lo carga Julián en GitHub).
+  compara sin guardar. No está en uso: no hay secreto cargado y santafe.gob.ar no le
+  responde a GitHub Actions (se probó; el workflow se borró).
+- **En uso: tarea programada semanal de Claude Code** (esta sesión, lunes) con
+  `scripts/tarea_infografias.py`. `bajar DIR` deja cada pendiente en PDF, PNG entero y
+  `-resumen.png` (recorte del Resumen a 250 dpi) más `pendientes.json`; Claude mira el
+  recorte, escribe `DIR/AAAA-MM.json` con la forma de `ESQUEMA` y `guardar` lo guarda solo si
+  pasa `lector.revisar_manual()` (= `controlar()`: los mismos controles que el lector con API,
+  salvo las dos lecturas). Si se rechaza, se relee la imagen; si sigue rechazada, no se guarda.

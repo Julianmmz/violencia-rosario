@@ -111,3 +111,46 @@ def test_contra_la_anterior_avisa_correcciones_chicas_y_rechaza_grandes():
     ]
     with pytest.raises(lector.LecturaRechazada, match="demasiado"):
         lector.leer(ClienteFalso(r, r), b"%PDF", INFO, anterior)
+
+
+def anterior_de(d: dict, mes: int = 10):
+    """La lectura del mes anterior que coincide con `d` en los meses que comparten."""
+    previa = dict(d, mes=mes, total_mes=d["ultimos_meses"][-2]["victimas"])
+    previa["ultimos_meses"] = [{"anio": 2025, "mes": 10, "victimas": 6}] + d["ultimos_meses"][:-1]
+    previa["acumulado"] = d["acumulado"] - d["total_mes"]
+    previa["serie"] = d["serie"][:-1] + [{"anio": 2026, "victimas": previa["acumulado"]}]
+    return lector.a_lectura(previa)
+
+
+def test_revisar_manual_acepta_y_avisa_correcciones_chicas():
+    d = respuesta_valida()
+    anterior = anterior_de(d)
+    d["ultimos_meses"][-3]["victimas"] += 1  # septiembre 8 → 9
+    d["acumulado"] = 88
+    d["serie"][-1]["victimas"] = 88
+    lectura, motivos, avisos = lector.revisar_manual(d, INFO, [anterior])
+    assert motivos == []
+    assert lectura.acumulado == 88
+    assert avisos == ["el OSP corrigió 2026-09: 8→9"]
+
+
+def test_revisar_manual_rechaza_formas_y_lecturas_malas():
+    sin_notas = respuesta_valida()
+    del sin_notas["notas"]
+    assert lector.revisar_manual(sin_notas, INFO, [])[1] == ["faltan campos: notas"]
+    rota = respuesta_valida(ultimos_meses=[{"anio": 2026}])
+    lectura, motivos, _ = lector.revisar_manual(rota, INFO, [])
+    assert lectura is None and "mal formado" in motivos[0]
+    otro_mes = respuesta_valida()
+    otra_pagina = Infografia(2026, 12, "departamento", "x")
+    assert any(
+        "la página 2026-12" in m for m in lector.revisar_manual(otro_mes, otra_pagina, [])[1]
+    )
+
+
+def test_anterior_a_toma_la_mas_nueva_del_mismo_alcance():
+    d = respuesta_valida()
+    vieja, nueva = anterior_de(d, 9), anterior_de(d, 10)
+    ciudad = lector.a_lectura(dict(d, mes=10, alcance="ciudad"))
+    assert lector.anterior_a([vieja, nueva, ciudad], INFO) is nueva
+    assert lector.anterior_a([lector.a_lectura(d)], INFO) is None

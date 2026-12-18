@@ -31,7 +31,8 @@ Descartadas: `snic-departamentos-mes-sexo.csv` (el enlace del catálogo da 404 e
 
 1. **Recolección.** Bajar los informes y los conjuntos de datos y guardar copia propia.
 2. **Extracción de las infografías.** Son imágenes: se leen con un modelo con visión que
-   devuelve JSON con esquema fijo (hecho: `lector.py`, Claude con structured outputs, dos
+   devuelve JSON con esquema fijo (hecho: una tarea programada semanal de Claude Code
+   mira la imagen, `tarea_infografias.py`; o `lector.py` con la API, structured outputs y dos
    lecturas que tienen que coincidir). Cada lectura se controla sola: los meses del año
    tienen que sumar el acumulado, y los 12 meses que se repiten entre dos infografías
    seguidas tienen que coincidir. Si no cierra, no se publica y queda para revisar.

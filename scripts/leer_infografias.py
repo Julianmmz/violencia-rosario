@@ -24,7 +24,6 @@ import os
 import sys
 
 from violencia_rosario import almacen, lector, osp, red
-from violencia_rosario.infografia import Lectura
 
 
 def informar(lineas: list[str]) -> None:
@@ -39,15 +38,6 @@ def informar(lineas: list[str]) -> None:
 def bajar_pdf(pagina: str) -> tuple[str, bytes]:
     url = osp.url_pdf(red.get_text(pagina))
     return url, red.get_bytes(url)
-
-
-def anterior_a(lecturas: list[Lectura], info: osp.Infografia) -> Lectura | None:
-    previas = [
-        lec
-        for lec in lecturas
-        if lec.alcance == info.alcance and (lec.anio, lec.mes) < (info.anio, info.mes)
-    ]
-    return max(previas, key=lambda lec: (lec.anio, lec.mes), default=None)
 
 
 def pendientes() -> list[osp.Infografia]:
@@ -69,7 +59,7 @@ def leer_nuevas() -> int:
     for info in faltan:
         url, pdf = bajar_pdf(info.pagina)
         try:
-            r = lector.leer(cliente, pdf, info, anterior_a(almacen.cargar(), info))
+            r = lector.leer(cliente, pdf, info, lector.anterior_a(almacen.cargar(), info))
         except lector.LecturaRechazada as exc:
             rechazadas += 1
             lineas.append(f"- **{exc.infografia}: rechazada, revisar a mano.** {url}")
